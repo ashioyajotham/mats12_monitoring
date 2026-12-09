@@ -1,4 +1,4 @@
-"""Leave-one-out counterfactual answer-frequency monitor."""
+"""Tier 3 offline oracle counterfactual answer-shift audit (upper bound, not online monitor)."""
 
 from __future__ import annotations
 

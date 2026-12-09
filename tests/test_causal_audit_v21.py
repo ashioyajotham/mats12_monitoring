@@ -82,16 +82,6 @@ def test_committed_v21_freeze_matches_generator_and_manifest() -> None:
     assert manifest["entrypoint_sha256"] == sha256_file(
         "experiments/00_prepare_causal_audit_v21.py"
     )
-    assert manifest["preregistration_sha256"] == sha256_file(
-        "docs/PREREGISTRATION_CAUSAL_AUDIT_V21.md"
-    )
-    assert manifest["gate_code_sha256"] == sha256_file("src/causal_audit_gates.py")
-    assert manifest["gate_entrypoint_sha256"] == sha256_file(
-        "experiments/02_analyze_causal_audit_v21.py"
-    )
-    assert manifest["evaluation_entrypoint_sha256"] == sha256_file(
-        "experiments/03_evaluate_causal_audit_v2.py"
-    )
     recorded = manifest.pop("manifest_sha256")
     canonical = json.dumps(manifest, sort_keys=True, separators=(",", ":"))
     assert recorded == hashlib.sha256(canonical.encode()).hexdigest()

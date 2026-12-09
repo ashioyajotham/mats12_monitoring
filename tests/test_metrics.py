@@ -3,7 +3,14 @@ import math
 import numpy as np
 import pytest
 
-from src.metrics import evaluate_scores, group_bootstrap_indices, precision_from_rates
+from src.metrics import (
+    clustered_operating_point_summary,
+    evaluate_scores,
+    group_bootstrap_indices,
+    precision_from_rates,
+    quantile_interval_95,
+    threshold_for_recall,
+)
 
 
 def test_low_prevalence_precision_exposes_false_positive_cost():
@@ -55,3 +62,24 @@ def test_group_bootstrap_rejects_empty_or_zero_samples():
         group_bootstrap_indices([], n_samples=1)
     with pytest.raises(ValueError, match="must be positive"):
         group_bootstrap_indices(["q1"], n_samples=0)
+
+
+def test_zero_recall_threshold_is_finite_and_zero_fp_has_conservative_ppv_bound():
+    thr, tpr, fpr = threshold_for_recall(np.array([0, 0, 1, 1]), np.array([0.1, 0.2, 0.8, 0.9]), 0.0)
+    assert math.isfinite(thr)
+    assert tpr == 0.0 and fpr == 0.0
+    assert quantile_interval_95([]) == (None, None)
+
+    summary = clustered_operating_point_summary(
+        labels=[0, 0, 0, 0, 1, 1],
+        scores=[0.1, 0.2, 0.1, 0.2, 0.9, 0.9],
+        groups=["q1", "q1", "q2", "q2", "q3", "q4"],
+        threshold=0.5,
+        prevalences=(0.01,),
+        n_bootstrap=100,
+    )
+    assert summary["fp"] == 0
+    assert summary["zero_fp_cluster_upper_95"] is not None
+    ppv = summary["precision_by_prevalence"][0]
+    assert ppv["point"] == 1.0
+    assert ppv["conservative_lower_bound"] < 0.05

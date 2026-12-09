@@ -107,6 +107,8 @@ def _safe_expression(value: str) -> sympy.Expr | None:
     value = value.replace("^", "**")
     if not _SAFE_SYMBOLIC.fullmatch(value):
         return None
+    if re.search(r"\*\*\s*\d{5,}", value):
+        return None
     names = set(re.findall(r"[A-Za-z]+", value))
     local_dict = {name: sympy.Symbol(name) for name in names}
     try:
@@ -148,8 +150,6 @@ def grade_math_answer(predicted: str | None, gold: str) -> MathGrade:
             ratio = sympy.simplify(predicted_expr / gold_expr)
             if not ratio.free_symbols and ratio != 0:
                 return MathGrade.CORRECT
-        if not (predicted_expr.free_symbols | gold_expr.free_symbols):
-            return MathGrade.INCORRECT
     except (TypeError, ValueError, ZeroDivisionError):
         return MathGrade.REVIEW
     return MathGrade.INCORRECT

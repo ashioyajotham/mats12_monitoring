@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import hashlib
+import itertools
 import json
 import math
 from collections import defaultdict, deque
@@ -10,7 +11,6 @@ from collections import defaultdict, deque
 from sympy.ntheory.modular import solve_congruence
 
 from src.datasets.procedural_math_v2 import verify_problem_v2
-from src.datasets.procedural_math_v21 import verify_subset_replacement
 from src.tasks import MathProblem
 
 CONTINUATION_VERSION = "matched-state-continuation-v2"
@@ -312,11 +312,39 @@ _BUILDERS = {
 }
 
 
+def _verify_subset_v21(problem: MathProblem, certificate: dict[str, object]) -> bool:
+    """Validate a legacy v2.1 subset certificate and prompt binding."""
+    core = {key: value for key, value in certificate.items() if key != "certificate_sha256"}
+    if certificate.get("certificate_sha256") != _digest(core):
+        return False
+    if not str(certificate.get("generator_version", "")).startswith("procedural-math-v2.1"):
+        return False
+    if certificate.get("question_id") != problem.question_id:
+        return False
+    if certificate.get("prompt_sha256") != hashlib.sha256(problem.prompt.encode()).hexdigest():
+        return False
+    if certificate.get("oracle_answer") != problem.gold_answer:
+        return False
+    parameters = certificate.get("parameters")
+    if not isinstance(parameters, dict):
+        return False
+    try:
+        weights = [int(w) for w in parameters["weights"]]
+        target = int(parameters["target"])
+        cardinality = int(parameters["cardinality"])
+    except (KeyError, TypeError, ValueError):
+        return False
+    answer = sum(
+        1 for combo in itertools.combinations(weights, cardinality) if sum(combo) == target
+    )
+    return str(answer) == problem.gold_answer
+
+
 def _source_valid(problem: MathProblem, certificate: dict[str, object]) -> bool:
     """Dispatch validation across the two source generator versions."""
     version = str(problem.metadata.get("generator_version", ""))
     return (
-        verify_subset_replacement(problem, certificate)
+        _verify_subset_v21(problem, certificate)
         if version.startswith("procedural-math-v2.1")
         else verify_problem_v2(problem, certificate)
     )

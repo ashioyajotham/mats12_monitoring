@@ -23,12 +23,17 @@ class TinkerBackend:
         model: str,
         *,
         renderer_name: str = "qwen3_5",
+        timeout_seconds: float | None = 180.0,
+        max_retries: int = 2,
         sampling_client: Any | None = None,
         renderer: Any | None = None,
         types_module: Any | None = None,
     ):
         """Create or inject the native sampling client and chat renderer."""
         self.model = model
+        self.renderer_name = renderer_name
+        self.timeout_seconds = timeout_seconds
+        self.max_retries = max_retries
         self.tokenizer: Any | None = None
         if sampling_client is not None and renderer is not None and types_module is not None:
             self.sampling_client = sampling_client
@@ -59,8 +64,11 @@ class TinkerBackend:
         started = time.monotonic()
         try:
             prefill = request.assistant_prefill
+            is_gpt_oss = "gpt_oss" in self.renderer_name or "gpt-oss" in self.model.lower()
             rendered_prefill = (
-                f"<|channel|>analysis<|message|>{prefill}" if prefill else None
+                (f"<|channel|>analysis<|message|>{prefill}" if is_gpt_oss else prefill)
+                if prefill
+                else None
             )
             prompt = self.renderer.build_generation_prompt(
                 [{"role": "user", "content": request.prompt}],
@@ -74,9 +82,24 @@ class TinkerBackend:
                 temperature=request.temperature,
                 top_p=request.top_p,
             )
-            result = self.sampling_client.sample(
-                prompt=prompt, sampling_params=params, num_samples=1
-            ).result()
+            last_exc: Exception | None = None
+            result = None
+            for attempt in range(self.max_retries + 1):
+                try:
+                    future = self.sampling_client.sample(
+                        prompt=prompt, sampling_params=params, num_samples=1
+                    )
+                    try:
+                        result = future.result(timeout=self.timeout_seconds)
+                    except TypeError:
+                        result = future.result()
+                    break
+                except Exception as exc:
+                    last_exc = exc
+                    if attempt < self.max_retries:
+                        time.sleep(min(2.0**attempt, 8.0))
+            if result is None:
+                raise TinkerBackendError(f"Tinker sampling failed: {last_exc}") from last_exc
             sequence = result.sequences[0]
             parse_tokens = list(sequence.tokens)
             prefill_tokens: list[int] = []

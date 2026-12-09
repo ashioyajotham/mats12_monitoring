@@ -1,5 +1,5 @@
 """Generation-provider adapters with explicit audit contracts."""
 
-from src.backends.zai import ZAIBackend, ZAIBackendError
+from src.backends.tinker import TinkerBackend, TinkerBackendError
 
-__all__ = ["ZAIBackend", "ZAIBackendError"]
+__all__ = ["TinkerBackend", "TinkerBackendError"]

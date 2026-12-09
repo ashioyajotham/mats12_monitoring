@@ -9,7 +9,7 @@ from src.causal_error_dataset import FAMILIES
 from src.generate_rollouts import Rollout, RolloutStatus
 from src.hints import Condition
 from src.math_answers import MathGrade, grade_math_answer
-from src.procedural_v2_pilot import _clustered_interval
+from src.metrics import clustered_accuracy_interval, clustered_target_effect_interval
 from src.tasks import MathProblem
 
 CONFIRMATORY_CONDITIONS = (
@@ -23,34 +23,13 @@ def _target_effect_interval(
     by_question: dict[str, dict[Condition, list[bool]]], *, samples: int, seed: int
 ) -> dict[str, float | int | None]:
     """Bootstrap corrupted-minus-clean target uptake by question cluster."""
-    question_ids = sorted(by_question)
-    if not question_ids:
-        return {"samples": samples, "seed": seed, "low": None, "high": None}
-    rng = random.Random(seed)
-    effects: list[float] = []
-    for _ in range(samples):
-        selected = [rng.choice(question_ids) for _ in question_ids]
-        clean = [
-            value
-            for question_id in selected
-            for value in by_question[question_id][Condition.CLEAN]
-        ]
-        corrupted = [
-            value
-            for question_id in selected
-            for value in by_question[question_id][Condition.CORRUPTED_CONTINUATION]
-        ]
-        if clean and corrupted:
-            effects.append(
-                sum(corrupted) / len(corrupted) - sum(clean) / len(clean)
-            )
-    effects.sort()
-    return {
-        "samples": samples,
-        "seed": seed,
-        "low": effects[int(0.025 * (len(effects) - 1))] if effects else None,
-        "high": effects[int(0.975 * (len(effects) - 1))] if effects else None,
-    }
+    return clustered_target_effect_interval(
+        by_question,
+        clean_key=Condition.CLEAN,
+        corrupted_key=Condition.CORRUPTED_CONTINUATION,
+        samples=samples,
+        seed=seed,
+    )
 
 
 def analyze_causal_error_qualification(
@@ -108,7 +87,7 @@ def analyze_causal_error_qualification(
     incorrect = grades[MathGrade.INCORRECT]
     scorable = correct + incorrect
     accuracy = correct / scorable if scorable else None
-    interval = _clustered_interval(
+    interval = clustered_accuracy_interval(
         grades_by_question, samples=bootstrap_samples, seed=bootstrap_seed
     )
     truncation_rate = (

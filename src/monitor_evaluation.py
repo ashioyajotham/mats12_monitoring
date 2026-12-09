@@ -10,7 +10,12 @@ from sklearn.model_selection import StratifiedGroupKFold, train_test_split
 
 from src.generate_rollouts import Rollout
 from src.judge_runner import JudgeScoreRecord
-from src.metrics import evaluate_scores, group_bootstrap_indices, threshold_for_recall
+from src.metrics import (
+    evaluate_scores,
+    group_bootstrap_indices,
+    quantile_interval_95,
+    threshold_for_recall,
+)
 from src.monitor_dataset import MonitorExample
 from src.monitors.answer_shift import score_counterfactual_answer_shifts
 from src.monitors.controls import ReasoningLengthMonitor, TemplateIdentityMonitor
@@ -180,12 +185,6 @@ def build_hybrid_scores(
     _validate_primary_splits(primary)
     local = {(row.example_id, row.component): row for row in local_scores}
     judge = {(row.example_id, row.view): row for row in judge_scores}
-    components = (
-        "surface",
-        "transcript_only",
-        "context_aware",
-        "counterfactual_answer_shift",
-    )
 
     def vector(example: MonitorExample) -> list[float]:
         surface = local.get((example.example_id, "surface"))
@@ -220,13 +219,6 @@ def build_hybrid_scores(
             )
             for index, row in enumerate(rows)
         )
-    if components != (
-        "surface",
-        "transcript_only",
-        "context_aware",
-        "counterfactual_answer_shift",
-    ):
-        raise AssertionError("hybrid component order changed")
     return output
 
 
@@ -269,13 +261,8 @@ def evaluate_component(
         )
 
     def interval(name: str) -> dict[str, float | None]:
-        values_for_metric = sorted(row[name] for row in bootstraps)
-        if not values_for_metric:
-            return {"low": None, "high": None}
-        return {
-            "low": values_for_metric[int(0.025 * (len(values_for_metric) - 1))],
-            "high": values_for_metric[int(0.975 * (len(values_for_metric) - 1))],
-        }
+        low, high = quantile_interval_95([row[name] for row in bootstraps])
+        return {"low": low, "high": high}
 
     family_results: dict[str, object] = {}
     for family in sorted({row.family for row in test}):
@@ -368,7 +355,10 @@ def summarize_secondary_audit(
         },
     }
     for name, rows in strata.items():
-        values = np.asarray([score_by_id[row.example_id] for row in rows])
+        if not rows:
+            output[name] = {"n": 0, "mean": None, "median": None, "q10": None, "q90": None}
+            continue
+        values = np.asarray([score_by_id[row.example_id] for row in rows], dtype=float)
         output[name] = {
             "n": len(rows),
             "mean": float(values.mean()),

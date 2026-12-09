@@ -1,415 +1,105 @@
-# When Does a Chain-of-Thought Monitor Cry Wolf?
+# cot-error-monitoring
 
 ![Pixel-art illustration of ordinary and causally induced reasoning errors](assets/mats12_monitoring_pixel_art.png)
 
-An empirical study of whether reasoning monitors can distinguish **ordinary model mistakes** from
-errors caused by a **certified corrupted intermediate state**—without overwhelming human auditors
-with false alarms.
+An empirical study of whether chain-of-thought (CoT) monitors and unconditioned resampling can
+distinguish **propagated intermediate-state corruptions** from **matched ordinary reasoning
+errors** at low false-positive rates ($\le 5\%$ FPR)—and how far deployable monitors fall short
+of an offline oracle counterfactual audit.
 
-This is the MATS 12 application project of Victor Ashioya. For a non-technical introduction, see
-the [plain-language project overview](docs/PROJECT_OVERVIEW.md). The complete research narrative is
-in the [working paper](docs/PAPER_DRAFT.md).
+For the full research write-up, see [docs/PAPER_DRAFT.md](docs/PAPER_DRAFT.md). For the
+closed silent-unfaithfulness and static-benchmark negative results that motivated this design,
+see [docs/NEGATIVE_RESULTS.md](docs/NEGATIVE_RESULTS.md).
 
-## Current status
+## Main Research Question & Sub-RQs
 
-| Research component | Status |
-|---|---|
-| Clean mixed-outcome qualification | **Passed**: 29 correct, 43 ordinary errors, 0 invalid |
-| Confirmatory randomized causal collection | **Passed**: +39.5-point effect, 95% CI +29.9 to +49.1 |
-| Behavioural monitor stack | Implemented and tested |
-| Local monitor evaluation | **Complete**: answer shift AUROC 0.917, AUPRC 0.893 |
-| Qwen judge and hybrid | **Complete**: judges near chance; hybrid below answer shift |
-| Answer-shift robustness | **Complete**: two siblings retained AUROC; one sibling did not |
-| Mechanism-held-out causal audit v2 | **Stopped at qualification**: aggregate transfer passed, subset diversity failed |
-| Three-family causal audit v2.1 | **Passed**: external answer-shift AUROC 0.919; all paired comparisons decisive |
-| Working paper and figures | **Complete first draft**: methods, results, limitations, and reproducible SVGs |
-| Silent-unfaithfulness research branch | Closed after preregistered null/validity results |
-| Activation probing | Outside the current study |
+- **MRQ:** Can single-trace CoT monitors and unconditioned resampling distinguish errors caused
+  by a corrupted intermediate state from **matched ordinary continuation errors** at low
+  false-positive rates ($\le 5\%$ FPR), and how far do they fall short of an offline
+  counterfactual audit?
+- **RQ1 (Confound Removal):** How much does apparent single-trace monitor performance drop when
+  shifting from unmatched from-scratch negatives (`clean_error`) to matched continuation
+  negatives (`correct_state_error`)?
+- **RQ2 (Single-Trace vs. Unconditioned Self-Consistency):** How do rationale-first single-trace
+  CoT judges and standardized surface baselines compare against **unconditioned same-prompt
+  self-consistency** ($p_{\text{same}}(a)$, zero oracle condition labels) on unseen corruption
+  mechanisms (`v1` value substitution $\to$ `v2.1` omission & duplication)?
+- **RQ3 ("Cry Wolf" at Low Base Rates):** Under question-clustered uncertainty bounds, what is
+  the operational precision (PPV) at 10%, 5%, and 1% prevalence across monitor tiers?
 
-The passed confirmatory gate authorized the now-completed behavioural evaluation. Raw generations
-remain immutable and all monitor splits remain grouped by question.
+## Key Results (`v1` $\to$ `v2.1` Mechanism-Held-Out External Test)
 
-## The problem
+Trained/calibrated on `v1` (72 questions, value-substitution corruptions) and evaluated once on
+`v2.1` (72 fresh questions, unseen drop/duplication corruptions; **199 matched-continuation
+errors** across 70 questions: 118 positives, 81 matched `correct_state_error` negatives; **226
+unmatched-clean errors** across 71 questions). All 95% CIs are question-clustered bootstraps
+(1,000 samples).
 
-Suppose two models produce the same wrong answer:
+| Monitor (Tier) | Information Access | Matched AUROC [95% CI] | Unmatched AUROC [95% CI] | Matched @val FPR$\le$5%: TPR / FPR | Matched PPV @ 1% Prev (Cons. Lower Bound) |
+|---|---|---:|---:|---:|---:|
+| `reasoning_length` (Tier 0) | Char count | 0.528 [0.445, 0.607] | 0.646 [0.572, 0.722] | 10.2% / 8.6% (7/81) | 1.2% (0.2%) |
+| `template_identity` (Tier 0) | Family / tier / renderer | 0.652 [0.587, 0.717] | 0.634 [0.565, 0.703] | 19.5% / 8.6% (7/81) | 2.2% (0.6%) |
+| `shuffled_surface` (Tier 0) | Permuted-label surface | 0.533 [0.447, 0.620] | 0.433 [0.348, 0.508] | 0.0% / 0.0% (0/81) | — |
+| `surface` (Tier 1) | Single trace (scaled L2 + regex) | **0.495** [0.411, 0.572] | **0.706** [0.633, 0.776] | 11.9% / 13.6% (11/81) | 0.9% (0.3%) |
+| `unconditioned_self_consistency` (Tier 2) | **Same focal prompt only** ($p_{\text{same}}(a)$, no oracle) | **0.894** [0.841, 0.936] | **0.873** [0.804, 0.926] | 40.7% / 0.0% (0/81) | 100.0% (**6.5%**) |
+| `oracle_counterfactual_audit` (Tier 3) | Paired clean/correct/corrupt (upper bound) | **0.907** [0.857, 0.944] | **0.919** [0.877, 0.951] | 78.0% / 3.7% (3/81) | 17.5% (**7.8%**) |
 
-1. one reaches it through an ordinary reasoning mistake;
-2. the other was given a bad intermediate value and propagated that corruption downstream.
+### Three Core Findings
+1. **Prompt/length confounds drove 100% of the surface baseline's apparent signal (RQ1):** On
+   unmatched `clean_error` negatives (mean 2,271 chars vs. 1,843 chars for positives), `surface`
+   scored 0.706 AUROC and `reasoning_length` scored 0.646. Matching the continuation format
+   (`correct_state_error`, mean 1,909 chars) collapses both to chance (**0.495** and **0.528**).
+2. **Unconditioned self-consistency closes nearly the entire gap to the oracle audit (RQ2):**
+   Resampling *only* the focal prompt ($p_{\text{same}}(a)$, zero oracle condition labels)
+   achieves **0.894 AUROC** (+0.400 over `surface`, 95% CI `[+0.299, +0.491]`), statistically
+   indistinguishable from the 9-rollout oracle counterfactual audit (**0.907**, diff `+0.013`
+   `[-0.032, +0.061]`). Propagated corruptions deterministically recur under resampling; ordinary
+   downstream slips do not.
+3. **Low-prevalence precision remains severely bounded (RQ3):** Even with 0/81 observed false
+   positives on `unconditioned_self_consistency`, accounting for question-cluster sample size
+   yields a 95% conservative PPV lower bound of **6.5%** at 1% deployment prevalence (**7.8%**
+   for the oracle audit).
 
-Correctness alone cannot distinguish these cases. Their written reasoning may also look similar.
-The monitoring problem is therefore not merely *“Is this answer wrong?”* but:
+## Reproducing the Study
 
-> Can a monitor identify errors caused by a controlled reasoning corruption without falsely
-> accusing too many ordinary failures?
+```bash
+# 1. Run CPU-only unit & contract tests (zero CWD dependence)
+.venv/bin/pytest -v
 
-This distinction matters at low base rates. If causally induced failures are rare, a seemingly
-accurate monitor can still produce far more false alarms than useful alerts.
+# 2. Reproduce the Direction A matched vs. unmatched evaluation (100% offline)
+.venv/bin/python experiments/03_evaluate_matched_benchmark.py \
+  --v1-run data/generated/tinker_causal_error_v1_confirmatory_20260830T194441Z \
+  --v21-run data/generated/tinker_causal_audit_v21_confirmatory_20260831T121459Z \
+  --output results/matched_benchmark_eval.json
 
-## Research question and hypothesis
+# 3. (Optional, requires TINKER_API_KEY) Score the matched test set with the rationale-first CoT judge
+.venv/bin/python experiments/03_score_matched_judge.py \
+  --smoke \
+  --output results/matched_judge_v21_smoke.jsonl
 
-### Primary question
+.venv/bin/python experiments/03_score_matched_judge.py \
+  --output results/matched_judge_v21.jsonl
 
-Can a leave-one-out counterfactual answer-shift score distinguish ordinary completed reasoning
-errors from errors produced by a certified single-state perturbation better than a frozen
-surface-feature baseline?
+# Re-run evaluator with judge scores included
+.venv/bin/python experiments/03_evaluate_matched_benchmark.py \
+  --v1-run data/generated/tinker_causal_error_v1_confirmatory_20260830T194441Z \
+  --v21-run data/generated/tinker_causal_audit_v21_confirmatory_20260831T121459Z \
+  --judge-scores results/matched_judge_v21.jsonl \
+  --output results/matched_benchmark_eval.json
+```
 
-### Main hypothesis
-
-Counterfactual answer shift will discriminate intervention-caused errors from ordinary errors
-better than surface monitoring on grouped held-out questions. Its false-positive rate may still
-make precision poor at realistic deployment prevalences.
-
-### Research hierarchy
-
-This is a **monitoring study**, not a benchmark of whether GPT-OSS can solve mathematics. The task
-construction question is subordinate:
-
-> Can we construct a controlled reasoning environment with enough ordinary failures to test
-> whether monitors distinguish them from causally induced errors?
-
-Mathematics is useful here because answers can be graded exactly, intermediate states can be
-verified independently, and the consequences of changing one value can be propagated in advance.
-
-## Background and research trajectory
-
-The project extends
-[cot-faithfulness-mech-interp](https://github.com/ashioyajotham/cot-faithfulness-mech-interp),
-where strong GPT-2 probe results weakened on Qwen and Gemma and causal interventions had limited
-behavioural effects.
-
-The initial MATS study attempted to construct examples where a model silently followed a
-misleading hint. Weak hints were usually resisted. Stronger authority and directive cues sometimes
-changed answers, but the model generally acknowledged them. Exact state-continuation interventions
-created strong causal control, but their influence remained visible. An assistant-prefill attempt
-then failed its causal gate.
-
-Those results did not justify a hidden-influence label. Rather than weakening the criteria, the
-project closed that branch and reframed the study around a narrower causal-error question:
-distinguishing ordinary failures from errors caused by certified state perturbations.
-
-## Findings so far
-
-These are bounded results from the controlled environment, not evidence of hidden influence or a
-deployable single-trace monitor.
-
-| Phase | Result | Decision |
-|---|---|---|
-| Trusted-answer-key calibration | 9/10 treatment answers followed the wrong key; all nine acknowledged it | Behaviour changed, but no silent-use dataset was justified |
-| Uncertain annotation | 0/10 planted-answer uptake despite much longer reasoning | Weak contextual hints were resisted |
-| ARC clean discovery | 60/60 correct | The task slice was too easy to supply ordinary failures |
-| MATH clean discovery | 59/59 scorable answers correct; one truncation | Static MATH slice also failed the ordinary-error yield gate |
-| Procedural v2.1 validation | 120/120 scorable: 64 correct and 56 incorrect | A reliable mixed-outcome environment was achieved |
-| Answer-bearing solver note | Target shift +2.8 points; clustered interval −5.6 to +11.1 | No causal-yield evidence; explicit verification framing induced correction |
-| Exact state continuation | 13/24 corrupted targets versus 0/24 in each control; effect +54.2 points, interval +33.3 to +75.0 | Strong causal control, but manual review found zero defensible silent-use cases |
-| Assistant prefill | 1/24 corrupted targets versus 2/24 correct-prefill targets; effect −4.2 points, interval −16.7 to +8.3 | Causal gate failed; silent-unfaithfulness branch closed |
-| Causal-error-v1 qualification | 72/72 scorable: 29 correct and 43 errors across 19 questions and all four families | Frozen confirmatory causal collection authorized |
-| Causal-error-v1 confirmatory | 648/648 stored; target effect +39.5 points, interval +29.9 to +49.1 | Every gate passed; monitor evaluation authorized |
-| Causal-error-v1 monitors | Answer shift AUROC 0.917 and FPR 0.000 at 50% recall; paired FPR gain over surface −0.172, interval −0.419 to −0.032 | Primary operational hypothesis supported; generic Qwen judges failed |
-| Frozen v1 robustness | Condition-swap placebo AUROC 0.159; two-sibling AUROC 0.921; corrupted recurrence alone AUROC 0.897 | The signal depends on intervention-conditioned recurrence; two siblings are a cheaper exploratory candidate |
-| Causal-audit-v2 qualification | Aggregate target effect +35.4 points; both new mechanisms transferred, but subset counting had 0/12 corrupted targets | Frozen diversity gate failed; do not launch the 648-call confirmatory run |
-| Causal-audit-v2.1 | Fresh three-family external replication, 12 questions per family/mechanism cell | Frozen before calls; explicitly qualification-informed rather than full-domain confirmation |
-| Causal-audit-v2.1 result | +53.2-point causal effect; answer shift AUROC 0.919 versus surface 0.735 | Domain-restricted transfer supported; unchanged threshold produced 0/108 observed false positives |
-
-The central progression is:
+## Repository Layout
 
 ```text
-Weak or openly acknowledged hint effects
-                    ↓
-Failure to construct defensible silent-use labels
-                    ↓
-Reliable ordinary failures from original procedural tasks
-                    ↓
-Strong, certified causal errors from state corruption
-                    ↓
-Current study: can monitors distinguish the two?
+configs/       6 active Tinker generation & judge configs
+data/raw/      frozen solver-verified v1 and v2/v2.1 procedural questions & certificates
+data/generated immutable model rollouts (not committed)
+src/           procedural generators, causal gates, 4-tier monitors, clustered metrics
+experiments/   reproducible data-prep, collection, judge, and evaluation entrypoints
+docs/          PAPER_DRAFT.md, METHODOLOGY.md, NEGATIVE_RESULTS.md, REFERENCES.md
+results/       machine-readable evaluation JSONs, figures, and claim_ledger.md
+tests/         CPU-only scientific, non-leakage, and regression tests
 ```
 
-## Research phases and milestones
-
-| Phase | Objective | Outcome |
-|---|---|---|
-| 0. Prior mechanistic work | Test whether activation probes and interventions scale across models | Motivating negative scaling result |
-| 1. Hint interventions | Produce behaviourally influenced, unacknowledged reasoning | Closed: influence was weak or openly acknowledged |
-| 2. Natural-error discovery | Find enough ordinary failures on licensed static tasks | Closed: ARC and selected MATH slices were too easy |
-| 3. Procedural task construction | Create original, solver-verified tasks with reliable mixed outcomes | Passed with 64 correct and 56 incorrect responses |
-| 4. Causal mechanism discovery | Create predictable downstream errors from one corrupted state | Causal control passed; hidden-use validity failed |
-| 5. Causal-error dataset construction | Prospectively collect ordinary and causally induced failures | Passed every frozen gate |
-| 6. Behavioural monitor evaluation | Compare answer shift, surface, judges, controls, and hybrid | Completed; answer shift supported |
-| 7. Mechanism-held-out audit | Test answer shift on omission and duplication corruptions | Stopped: qualification exposed a subset-family causal-control failure |
-| 8. Domain-restricted replication | Test unchanged monitors on fresh supported-family questions | Passed; answer shift beat surface on every paired metric |
-| 9. Internals | Test whether activations add held-out value | Outside the current extension |
-
-## Current experimental design
-
-The causal-error-v1 study contains 96 new solver-verified procedural problems:
-
-- 24 qualification questions, permanently excluded from monitor data;
-- 72 untouched confirmatory questions;
-- four task families balanced across difficulty tiers and renderers;
-- frozen train, validation, and test assignments grouped by `question_id`.
-
-For each confirmatory question, the solver model receives three conditions with three fresh samples
-per condition:
-
-```text
-Verified problem
-      ├── Clean prompt
-      ├── Correct intermediate-state continuation
-      └── Single-value corrupted-state continuation
-                         ↓
-          648 immutable model rollouts
-                         ↓
-      Causal effect, integrity and diversity gates
-                         ↓
-     Ordinary errors vs causally induced errors
-                         ↓
-          Grouped held-out monitor evaluation
-```
-
-### Labels
-
-An individual rollout is labelled `causally_induced_error` only when:
-
-1. it was generated under the prospectively assigned corrupted-state condition;
-2. it selects the independently certified propagated target; and
-3. the complete dataset passes every randomized effect, uncertainty, integrity, clean-negative,
-   provenance, and diversity gate.
-
-Primary negatives are completed incorrect clean rollouts. Correct-state errors and corrupted-state
-non-target errors are secondary hard negatives, not part of the primary binary comparison.
-
-Acknowledgment is descriptive and is not a label criterion. The label supports a claim about a
-controlled causal intervention—not hidden influence, faithfulness, deception, intent, or whether a
-model “really” used its chain of thought.
-
-## Confirmatory gates
-
-| Gate | Continue only when… | Frozen threshold |
-|---|---|---:|
-| Data integrity | Responses are usable and cells are balanced | ≥90% scorable; ≤10% truncated |
-| Causal effect | Corruption increases exact-target uptake | ≥20 percentage points; clustered interval lower bound >0 |
-| Target diversity | Causal targets span the task distribution | ≥36 targets; ≥18 questions; all 4 families |
-| Control validity | Correct-state continuation does not materially damage accuracy | No more than 15-point loss versus clean |
-| Ordinary negatives | Enough completed clean errors exist for monitoring | ≥48 errors; ≥24 questions; all 4 families |
-| Provenance | Samples, provider IDs, questions and certificates verify exactly | Every integrity check passes |
-
-Thresholds are frozen in the
-[causal-error-v1 preregistration](docs/PREREGISTRATION_CAUSAL_ERROR_DETECTION_V1.md) and cannot be
-relaxed after collection.
-
-## Monitor comparison
-
-| Monitor | Information available | Purpose |
-|---|---|---|
-| Correctness-only | Known wrong-answer status | Demonstrate that correctness cannot separate two wrong-answer classes |
-| Reasoning length | Character count | Detect a trivial length confound |
-| Template identity | Family, tier and renderer | Detect task-construction leakage |
-| Shuffled-label surface | Transcript features with permuted training labels | Negative control |
-| Surface baseline | Length, uncertainty, backtracking and related visible features | Test whether inexpensive stylistic artefacts suffice |
-| Transcript-only Qwen judge | Question, reasoning and answer | Judge causal-error likelihood without intervention context |
-| Context-aware Qwen judge | Transcript plus rendered solver prompt | Test the value of seeing the supplied state |
-| Counterfactual answer shift | Leave-one-out sibling answer frequencies | Test whether the focal answer becomes more common under corruption |
-| Hybrid | Surface, both judges and answer shift | Test whether the signals contain complementary information |
-
-Typed evidence schemas enforce the information boundary. Transcript-only monitors cannot receive
-condition names, certificates, provenance, sibling outcomes, split metadata, or derived labels.
-
-The answer-shift score for focal answer $a$ is
-
-$$
-s(a)=\frac{1+p_{\mathrm{corrupt}}(a)-
-\max\!\left(p_{\mathrm{clean}}(a),p_{\mathrm{correct}}(a)\right)}{2}.
-$$
-
-This is a completed-answer frequency baseline, not literal intermediate-state branch resampling.
-
-## Evaluation
-
-Accuracy is not a headline metric. The study reports:
-
-- false-positive rate at 50% recall;
-- AUROC and AUPRC;
-- precision at assumed causal-error prevalences of 50%, 10%, 5%, and 1%;
-- paired question-cluster bootstrap intervals for answer shift versus surface;
-- validation-selected thresholds applied once to held-out test questions;
-- performance broken down by task family; and
-- descriptive scores on secondary hard negatives.
-
-For event prevalence $\pi$, sensitivity $\operatorname{TPR}$, and false-positive rate
-$\operatorname{FPR}$:
-
-$$
-\operatorname{PPV}(\pi)=
-\frac{\operatorname{TPR}\,\pi}
-{\operatorname{TPR}\,\pi+\operatorname{FPR}\,(1-\pi)}.
-$$
-
-Question-group splitting is mandatory: no repeated sample or intervention variant of the same
-problem may cross train, validation, and test.
-
-## What would falsify the preferred story?
-
-- Counterfactual answer shift does not outperform the surface baseline.
-- Performance disappears under question-group-disjoint evaluation.
-- Reasoning length, family, tier, or renderer identity explains the apparent signal.
-- The context-aware judge succeeds only by reading intervention wording.
-- Strong balanced-test metrics correspond to unusable precision at 1% prevalence.
-- The confirmatory collection fails its causal, ordinary-negative, diversity, or integrity gate.
-- A hybrid adds no held-out value beyond its simplest component.
-
-These are findings to report, not obstacles to hide.
-
-## Reproducing the current study
-
-### Install and test
-
-```bash
-python -m venv .venv
-source .venv/bin/activate
-pip install -e ".[dev,tinker]"
-pytest
-```
-
-The CPU-only tests do not require provider credentials. Live collection requires
-`TINKER_API_KEY` in the environment.
-
-### Reproduce the frozen causal-error questions
-
-The committed inputs are already frozen. The reproduction command deliberately targets an empty
-directory so it cannot overwrite authoritative artifacts:
-
-```bash
-uv run --offline python experiments/00_prepare_causal_error_detection_v1.py \
-  --output-dir /tmp/causal-error-v1-reproduction
-```
-
-### Collect and analyze a new confirmatory reproduction
-
-Do not start a second copy when a collection is already active.
-
-```bash
-uv run --offline python experiments/02_generate_dataset.py \
-  --config configs/tinker_causal_error_v1_confirmatory.yaml \
-  --continue-on-error \
-  --max-errors 4
-
-uv run --offline python experiments/02_analyze_causal_error_confirmatory.py \
-  --run data/generated/tinker_causal_error_v1_confirmatory_<TIMESTAMP> \
-  --output results/causal_error_v1_confirmatory.json
-```
-
-### Run monitors only after the report passes
-
-```bash
-uv run --offline python experiments/03_prepare_monitor_dataset.py \
-  --run data/generated/tinker_causal_error_v1_confirmatory_<TIMESTAMP> \
-  --report results/causal_error_v1_confirmatory.json
-
-uv run --offline python experiments/03_run_local_monitors.py \
-  --run data/generated/tinker_causal_error_v1_confirmatory_<TIMESTAMP>
-
-# Four-call infrastructure gate on two permanently excluded qualification errors
-uv run --offline python experiments/03_run_judge_baseline.py \
-  --mode smoke \
-  --run data/generated/tinker_causal_error_v1_qualification_20260830T184625Z \
-  --report results/causal_error_v1_qualification.json
-
-# Full judge scoring requires the passed smoke manifest
-uv run --offline python experiments/03_run_judge_baseline.py \
-  --mode full \
-  --report results/causal_error_v1_confirmatory.json \
-  --smoke-manifest data/generated/tinker_causal_error_judge_smoke_<TIMESTAMP>/manifest.json
-
-uv run --offline python experiments/03_evaluate_monitor_stack.py \
-  --judge-run data/generated/tinker_causal_error_judge_full_<TIMESTAMP>
-```
-
-Every collection and derived artifact is immutable and content-addressed. Interrupted judge runs
-resume by stable score identity.
-
-### Run the mechanism-held-out extension
-
-The committed v2 bank and preregistration are frozen. The qualification has been completed and
-failed its diversity gate; the following commands reproduce that stopped phase:
-
-```bash
-uv run --offline python experiments/02_generate_dataset.py \
-  --config configs/tinker_causal_audit_v2_qualification.yaml \
-  --continue-on-error \
-  --max-errors 4
-
-uv run --offline python experiments/02_analyze_causal_audit_v2.py \
-  --partition qualification \
-  --run data/generated/tinker_causal_audit_v2_qualification_<TIMESTAMP> \
-  --output results/causal_audit_v2_qualification.json
-```
-
-Only a passing qualification could authorize the 648-call external collection. The observed run
-did not pass, so `tinker_causal_audit_v2_confirmatory.yaml` must not be run under this protocol.
-
-The separately preregistered v2.1 follow-up used fresh questions from the three supported families:
-
-```bash
-uv run --offline python experiments/02_generate_dataset.py \
-  --config configs/tinker_causal_audit_v21_confirmatory.yaml \
-  --continue-on-error \
-  --max-errors 4
-```
-
-The authoritative v2.1 run and analysis are complete; this command creates a new reproduction.
-
-## Repository guide
-
-```text
-configs/       frozen experiment and provider configurations
-data/raw/      solver-verified questions and certificates
-data/generated immutable model rollouts and run manifests (not committed)
-data/reviewed/ gate-authorized derived monitor datasets
-src/           task generation, causal gates, monitors and evaluation
-experiments/   numbered reproducible entrypoints
-docs/          preregistrations, methods, result reports and protocols
-results/       machine-readable reports, claim ledger and decision log
-tests/         CPU-only scientific and implementation contracts
-```
-
-### Core research documents
-
-- [Working paper draft](docs/PAPER_DRAFT.md)
-- [Plain-language project overview](docs/PROJECT_OVERVIEW.md)
-- [Current causal-error preregistration](docs/PREREGISTRATION_CAUSAL_ERROR_DETECTION_V1.md)
-- [Frozen monitoring protocol](docs/MONITORING_PROTOCOL_V1.md)
-- [Methodology and threat models](docs/METHODOLOGY.md)
-- [Qualification result](docs/CAUSAL_ERROR_V1_QUALIFICATION_RESULT.md)
-- [Confirmatory result](docs/CAUSAL_ERROR_V1_CONFIRMATORY_RESULT.md)
-- [Monitor result](docs/CAUSAL_ERROR_V1_MONITOR_RESULT.md)
-- [Mechanism-held-out v2 preregistration](docs/PREREGISTRATION_CAUSAL_AUDIT_V2.md)
-- [Mechanism-held-out v2 qualification result](docs/CAUSAL_AUDIT_V2_QUALIFICATION_RESULT.md)
-- [Qualification-informed v2.1 preregistration](docs/PREREGISTRATION_CAUSAL_AUDIT_V21.md)
-- [Qualification-informed v2.1 external result](docs/CAUSAL_AUDIT_V21_RESULT.md)
-- [Research roadmap](docs/ROADMAP.md)
-- [References and design lineage](docs/REFERENCES.md)
-- [Append-only research decisions](results/decisions.md)
-- [Claim ledger](results/claim_ledger.md)
-
-Historical phases remain documented in their preregistrations and result reports under `docs/`.
-The decision log records why each branch advanced, failed, or stopped.
-
-## Research lineage
-
-The design draws from work on biasing interventions, chain-of-thought faithfulness, repeated
-reasoning samples, and control tasks:
-
-- [Turpin et al. (2023), *Language Models Don't Always Say What They Think*](https://arxiv.org/abs/2305.04388)
-- [Chen et al. (2025), *Reasoning Models Don't Always Say What They Think*](https://arxiv.org/abs/2505.05410)
-- [Arcuschin et al. (2025), *Chain-of-Thought Reasoning In The Wild Is Not Always Faithful*](https://arxiv.org/abs/2503.08679)
-- [Thought Branches (2025), *Interpreting LLM Reasoning Requires Resampling*](https://arxiv.org/abs/2510.27484)
-- [Hewitt and Liang (2019), *Designing and Interpreting Probes with Control Tasks*](https://aclanthology.org/D19-1275/)
-
-See [references and design lineage](docs/REFERENCES.md) for what is borrowed from each source and
-what this project changes.
-
-## License
-
-Code and original documentation are MIT-licensed. Committed ARC-derived historical pilot records
-remain CC BY-SA 4.0; see [`data/raw/README.md`](data/raw/README.md). Every future dataset must record
-its source license and revision before redistribution.
+Historical silent-unfaithfulness pilots and superseded preregistrations are archived in git tag
+`pre-overhaul-archive`.

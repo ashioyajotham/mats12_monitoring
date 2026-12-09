@@ -9,6 +9,7 @@ from src.causal_audit_v2 import FAMILIES, MECHANISMS
 from src.generate_rollouts import Rollout, RolloutStatus
 from src.hints import Condition
 from src.math_answers import MathGrade, grade_math_answer
+from src.metrics import clustered_target_effect_interval
 from src.tasks import MathProblem
 
 CONDITIONS = (
@@ -22,24 +23,13 @@ def _clustered_effect(
     values: dict[str, dict[Condition, list[bool]]], *, samples: int, seed: int
 ) -> dict[str, float | int | None]:
     """Bootstrap corrupted-minus-clean target uptake by question cluster."""
-    question_ids = sorted(values)
-    if not question_ids:
-        return {"samples": samples, "seed": seed, "low": None, "high": None}
-    rng = random.Random(seed)
-    effects: list[float] = []
-    for _ in range(samples):
-        selected = [rng.choice(question_ids) for _ in question_ids]
-        clean = [v for qid in selected for v in values[qid][Condition.CLEAN]]
-        corrupt = [v for qid in selected for v in values[qid][Condition.CORRUPTED_CONTINUATION]]
-        if clean and corrupt:
-            effects.append(sum(corrupt) / len(corrupt) - sum(clean) / len(clean))
-    effects.sort()
-    return {
-        "samples": samples,
-        "seed": seed,
-        "low": effects[int(0.025 * (len(effects) - 1))] if effects else None,
-        "high": effects[int(0.975 * (len(effects) - 1))] if effects else None,
-    }
+    return clustered_target_effect_interval(
+        values,
+        clean_key=Condition.CLEAN,
+        corrupted_key=Condition.CORRUPTED_CONTINUATION,
+        samples=samples,
+        seed=seed,
+    )
 
 
 def analyze_causal_audit_v2(

@@ -19,7 +19,6 @@ from src.audit import (
     utc_now,
 )
 from src.backends.tinker import TinkerBackend, TinkerBackendError
-from src.backends.zai import ZAIBackend, ZAIBackendError
 from src.generate_rollouts import (
     Rollout,
     RolloutStatus,
@@ -82,7 +81,7 @@ def load_resume_rollouts(path: Path, *, config_sha256: str) -> list[Rollout]:
 def main() -> None:
     """Run a bounded smoke collection or the configured full model pilot."""
     parser = argparse.ArgumentParser()
-    parser.add_argument("--config", default="configs/glm_smoke.yaml")
+    parser.add_argument("--config", default="configs/tinker_causal_error_v1_confirmatory.yaml")
     parser.add_argument("--limit", type=int, help="Use only the first N frozen questions")
     parser.add_argument(
         "--samples-per-condition",
@@ -123,8 +122,8 @@ def main() -> None:
 
     config = load_config(args.config)
     generation = config["generation"]
-    if generation["backend"] not in {"tinker", "zai"}:
-        raise SystemExit("02_generate_dataset requires generation.backend=tinker or zai")
+    if generation["backend"] != "tinker":
+        raise SystemExit("02_generate_dataset requires generation.backend=tinker")
     if args.limit is not None and args.limit <= 0:
         raise SystemExit("--limit must be positive")
     if args.request_delay_seconds < 0:
@@ -199,17 +198,10 @@ def main() -> None:
     completed_ids = {rollout.rollout_id for rollout in imported}
 
     try:
-        if generation["backend"] == "zai":
-            backend = ZAIBackend.from_env(
-                base_url=generation["base_url"],
-                timeout_seconds=generation["timeout_seconds"],
-                max_retries=generation["max_retries"],
-            )
-        else:
-            backend = TinkerBackend(
-                generation["model"], renderer_name=generation["renderer"]
-            )
-    except (TinkerBackendError, ZAIBackendError) as exc:
+        backend = TinkerBackend(
+            generation["model"], renderer_name=generation["renderer"]
+        )
+    except TinkerBackendError as exc:
         raise SystemExit(str(exc)) from exc
 
     started_at = datetime.now(UTC)

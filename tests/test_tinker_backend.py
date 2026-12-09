@@ -144,6 +144,7 @@ def test_tinker_backend_reconstructs_prefilled_reasoning_and_tracks_boundary():
 
     result = TinkerBackend(
         "Qwen/Qwen3.6-35B-A3B",
+        renderer_name="gpt_oss_low_reasoning",
         sampling_client=SamplingClient(),
         renderer=PrefillRenderer(),
         types_module=FakeTypes,
