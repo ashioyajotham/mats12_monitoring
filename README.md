@@ -122,16 +122,17 @@ Evaluated on the 199-example matched-continuation external test set (question-cl
    `1/81` FP, 1% prevalence PPV is `45.0%` (`19.9%` conservative lower bound). Combining
    `context_aware_judge` with `unconditioned_self_consistency` (`sc >= 1.0`) drives observed FP
    to **`0/81`** (`40.7%` TPR).
-5. **Cross-solver replication (`gemini-3.5-flash` low reasoning, 648/648 rollouts, 0 failures):**
-   Replicating on a second solver model (`n = 203` matched errors: `193` pos / `10` matched neg
-   due to `95.4%` `correct_continuation` accuracy) preserves the exact core ordering:
-   `surface` collapses from `0.817` (unmatched) $\to$ **`0.403`**, weak `context_aware_judge`
-   hits **`0.732`**, `unconditioned_self_consistency` hits **`0.974`** (`0/10` FP),
-   `oracle_counterfactual_audit` hits **`0.990`** (`0/10` FP), and strong `context_aware_judge`
-   hits **`1.000`** (`0/10` FP). Notably, strong `transcript_only_judge` drops from `0.883` $\to$
-   **`0.610`** (`6/10` FP) because `gemini-3.5-flash` writes terse CoTs (~415 chars vs. ~1,850 on
-   `gpt-oss-20b`), confirming that transcript-only monitoring is fragile to CoT conciseness while
-   prompt-aware verification and self-consistency transfer cleanly.
+5. **Cross-solver replication (`gemini-3.5-flash` low reasoning, 66 strictly untouched questions):**
+   After screening five Gemini configs on 6 pilot questions strictly for class existence
+   ([docs/NEGATIVE_RESULTS.md](docs/NEGATIVE_RESULTS.md)) and permanently excluding those 6 pilot
+   questions, the remaining **66 untouched questions** (`n = 187` matched errors: `178` pos / `9`
+   matched neg) preserve the exact core ordering: `surface` collapses to **`0.401`**, weak
+   `context_aware_judge` hits **`0.770`**, `unconditioned_self_consistency` hits **`0.975`**
+   (`0/9` FP), `oracle_counterfactual_audit` hits **`0.991`** (`0/9` FP), and strong
+   `context_aware_judge` hits **`1.000`** (`0/9` FP). Strong `transcript_only_judge` drops from
+   `0.883` $\to$ **`0.651`** (`5/9` FP) on concise ~413-char CoTs, confirming that
+   transcript-only monitoring is fragile to CoT conciseness while prompt-aware verification and
+   self-consistency transfer cleanly in the mixed-error regime.
 
 ---
 

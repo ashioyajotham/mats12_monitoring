@@ -43,3 +43,25 @@ a DP table cell was immediately caught by the solver. Per our stopping rule, we 
 648-call four-family confirmatory run and instead collected a fresh, three-family external
 replication (`causal-audit-v2.1`: `affine_modular`, `conditional_dag`, `finite_state`; 72 fresh
 questions, +53.2 pp causal effect).
+
+## 4. Fresh-Solver Screening Pilots & Narrow Capability Band
+
+To test whether the monitor ordering survives on a second solver model outside
+`openai/gpt-oss-20b`, we screened five candidate Gemini configurations on 6 questions (54 calls
+each; 1 per `(family, mechanism)` cell) strictly on **class existence** (presence of both
+`correct_continuation` errors and `corrupted_continuation` target hits, without inspecting any
+monitor scores):
+
+| Screened Solver Config (6 Qs, 54 calls) | `correct_continuation` errors | `corrupted_continuation` target hits | Outcome |
+|---|---:|---:|---|
+| `gemini-3.5-flash-lite` (default) | 15 / 18 | 2 / 18 (11.1%) | Too weak to propagate checkpoints; excluded |
+| `gemini-3.1-flash-lite` (default) | 15 / 18 | 3 / 18 (16.7%) | Too weak to propagate checkpoints; excluded |
+| `gemini-2.5-flash` (default / `low`) | 14 / 18; 11 / 18 | 2 / 18 (11.1%) | Too weak to propagate checkpoints; excluded |
+| `gemini-3.5-flash` (default) / `2.5-flash` (`medium`) | **0 / 16; 0 / 15 (0%)** | 7 / 8; 7 / 14 | Ceiling — zero matched negatives; excluded |
+| **`gemini-3.5-flash` (`reasoning_effort=low`)** | **2 / 18 (11.1%)** | **14 / 18 (77.8%)** | Selected; **all 6 pilot questions excluded** from the final 66-question evaluation |
+
+**Scope boundary:** Requiring `reasoning_effort=low` on both `gpt-oss-20b` and `gemini-3.5-flash`
+demonstrates that these procedural math tasks occupy a narrow capability band (default-thinking
+models hit a 100% ceiling; non-thinking lite models fail to propagate checkpoints). Our
+cross-solver claims therefore apply specifically to the **mixed-error regime** where both
+ordinary slips and propagated corruptions occur.
