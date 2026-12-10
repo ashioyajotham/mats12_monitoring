@@ -59,6 +59,7 @@ def _extract_examples(questions_path: Path, run_dir: Path):
 
 
 def main() -> None:
+    """CLI entrypoint for scoring matched-continuation examples with a CoT judge."""
     parser = argparse.ArgumentParser()
     parser.add_argument(
         "--questions",

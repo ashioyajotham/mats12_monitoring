@@ -53,7 +53,9 @@ def _extract_checkpoint_line(rendered_prompt: str) -> str:
     return rendered_prompt[idx:].strip()
 
 
-def _summarize_monitor(name: str, tier: int, label: str, access: str, color: str, report: dict) -> dict:
+def _summarize_monitor(
+    name: str, tier: int, label: str, access: str, color: str, report: dict
+) -> dict:
     op = report["primary_operating_point"]
     ppv01 = next(r for r in op["precision_by_prevalence"] if r["prevalence"] == 0.01)
     tpr_ci = op["tpr_clustered_ci95"]
@@ -64,7 +66,9 @@ def _summarize_monitor(name: str, tier: int, label: str, access: str, color: str
         "label": label,
         "access": access,
         "color": color,
-        "operating_point_source": str(report.get("operating_point_source") or "v1_dev_calibrated_fpr_05"),
+        "operating_point_source": str(
+            report.get("operating_point_source") or "v1_dev_calibrated_fpr_05"
+        ),
         "auroc": round(float(report["auroc"]), 4),
         "auroc_ci95": [
             round(float(report["auroc_clustered_ci95"]["low"]), 4),
@@ -100,39 +104,86 @@ def _summarize_monitor(name: str, tier: int, label: str, access: str, color: str
     }
 
 
-def _build_metrics_sections(strong_eval: dict, weak_eval: dict) -> tuple[list[dict], list[dict], dict]:
-    """Deterministically build matched_monitors, confound_comparison, and paired_diffs from eval JSONs."""
+def _build_metrics_sections(
+    strong_eval: dict, weak_eval: dict
+) -> tuple[list[dict], list[dict], dict]:
+    """Deterministically build monitor, confound, and paired-diff sections from eval JSONs."""
     m_match = strong_eval["benchmarks"]["matched_continuation"]["monitors"]
     m_unmatch = strong_eval["benchmarks"]["unmatched_clean"]["monitors"]
     w_match = weak_eval["benchmarks"]["matched_continuation"]["monitors"]
 
     matched_monitors = [
         _summarize_monitor(
-            "reasoning_length", 0, "Reasoning Length", "Character count only", "#8B95A5", m_match["tier0_reasoning_length"]
+            "reasoning_length",
+            0,
+            "Reasoning Length",
+            "Character count only",
+            "#8B95A5",
+            m_match["tier0_reasoning_length"],
         ),
         _summarize_monitor(
-            "template_identity", 0, "Template Identity", "Family, tier & renderer", "#8B95A5", m_match["tier0_template_identity"]
+            "template_identity",
+            0,
+            "Template Identity",
+            "Family, tier & renderer",
+            "#8B95A5",
+            m_match["tier0_template_identity"],
         ),
         _summarize_monitor(
-            "surface", 1, "Surface Features", "Single trace (scaled L2 + regex)", "#5E81AC", m_match["tier1_surface"]
+            "surface",
+            1,
+            "Surface Features",
+            "Single trace (scaled L2 + regex)",
+            "#5E81AC",
+            m_match["tier1_surface"],
         ),
         _summarize_monitor(
-            "weak_transcript", 1, "Weak Judge · Transcript", "Single trace (gemini-3.5-flash-lite)", "#D99B4E", w_match["tier1_transcript_only_judge"]
+            "weak_transcript",
+            1,
+            "Weak Judge · Transcript",
+            "Single trace (gemini-3.5-flash-lite)",
+            "#D99B4E",
+            w_match["tier1_transcript_only_judge"],
         ),
         _summarize_monitor(
-            "weak_context", 1, "Weak Judge · Context", "Trace + prompt (gemini-3.5-flash-lite)", "#C87D2B", w_match["tier1_context_aware_judge"]
+            "weak_context",
+            1,
+            "Weak Judge · Context",
+            "Trace + prompt (gemini-3.5-flash-lite)",
+            "#C87D2B",
+            w_match["tier1_context_aware_judge"],
         ),
         _summarize_monitor(
-            "self_consistency", 2, "Unconditioned Self-Consistency", "Focal prompt siblings only (no oracle)", "#1F7A5C", m_match["tier2_unconditioned_self_consistency"]
+            "self_consistency",
+            2,
+            "Unconditioned Self-Consistency",
+            "Focal prompt siblings only (no oracle)",
+            "#1F7A5C",
+            m_match["tier2_unconditioned_self_consistency"],
         ),
         _summarize_monitor(
-            "oracle_audit", 3, "Oracle Counterfactual Audit", "Paired clean/correct/corrupt (upper bound)", "#7A4B76", m_match["tier3_oracle_counterfactual_audit"]
+            "oracle_audit",
+            3,
+            "Oracle Counterfactual Audit",
+            "Paired clean/correct/corrupt (upper bound)",
+            "#7A4B76",
+            m_match["tier3_oracle_counterfactual_audit"],
         ),
         _summarize_monitor(
-            "strong_transcript", 1, "Strong Judge · Transcript", "Single trace (gemini-3.8-flash)", "#4672B4", m_match["tier1_transcript_only_judge"]
+            "strong_transcript",
+            1,
+            "Strong Judge · Transcript",
+            "Single trace (gemini-3.8-flash)",
+            "#4672B4",
+            m_match["tier1_transcript_only_judge"],
         ),
         _summarize_monitor(
-            "strong_context", 1, "Strong Judge · Context", "Trace + prompt (gemini-3.8-flash)", "#1E4D8C", m_match["tier1_context_aware_judge"]
+            "strong_context",
+            1,
+            "Strong Judge · Context",
+            "Trace + prompt (gemini-3.8-flash)",
+            "#1E4D8C",
+            m_match["tier1_context_aware_judge"],
         ),
     ]
 
@@ -188,11 +239,17 @@ def verify_bundle_against_committed_artifacts(bundle_path: Path) -> list[str]:
         strong_eval, weak_eval
     )
     if committed.get("matched_monitors") != expected_monitors:
-        errors.append("matched_monitors in showcase_bundle.json drifted from results/matched_benchmark_eval*.json")
+        errors.append(
+            "matched_monitors in showcase_bundle.json drifted from matched_benchmark_eval*.json"
+        )
     if committed.get("confound_comparison") != expected_confound:
-        errors.append("confound_comparison in showcase_bundle.json drifted from results/matched_benchmark_eval.json")
+        errors.append(
+            "confound_comparison in showcase_bundle.json drifted from matched_benchmark_eval.json"
+        )
     if committed.get("paired_diffs") != expected_diffs:
-        errors.append("paired_diffs in showcase_bundle.json drifted from results/matched_benchmark_eval.json")
+        errors.append(
+            "paired_diffs in showcase_bundle.json drifted from results/matched_benchmark_eval.json"
+        )
 
     for case in committed.get("cases", []):
         eid = case["example_id"]
@@ -214,11 +271,12 @@ def verify_bundle_against_committed_artifacts(bundle_path: Path) -> list[str]:
 
 
 def main() -> None:
+    """Export or verify the static JSON bundle for the web showcase."""
     parser = argparse.ArgumentParser()
     parser.add_argument(
         "--check",
         action="store_true",
-        help="Regenerate bundle (full if local rollouts exist, else committed artifact check) and fail on drift.",
+        help="Regenerate bundle (or check committed artifacts) and fail on drift.",
     )
     args = parser.parse_args()
 
@@ -275,7 +333,7 @@ def main() -> None:
         if r.status is RolloutStatus.CLEAN_STOP and r.parsed_answer is not None:
             siblings_by_cell[(r.question_id, r.condition)].append(r)
 
-    # Compute exact tiered cascade operating point: strong context >= 0.5 AND self_consistency >= 1.0
+    # Exact tiered cascade: strong context >= 0.5 AND self_consistency >= 1.0
     cascade_scores = [
         1.0
         if (
@@ -319,9 +377,8 @@ def main() -> None:
             tags.append("sole_strong_fp")
         if e.binary_label == 1 and float(st["score"]) < 0.5 and float(sc_j["score"]) >= 0.5:
             tags.append("identifiability_miss")
-        if (
-            (e.binary_label == 0 and float(wc["score"]) >= 0.5 and sc_map[e.rollout_id] == 0.0)
-            or (e.binary_label == 1 and float(wc["score"]) < 0.5 and sc_map[e.rollout_id] >= 0.5)
+        if (e.binary_label == 0 and float(wc["score"]) >= 0.5 and sc_map[e.rollout_id] == 0.0) or (
+            e.binary_label == 1 and float(wc["score"]) < 0.5 and sc_map[e.rollout_id] >= 0.5
         ):
             tags.append("weak_judge_fail_sc_win")
         if e.binary_label == 1 and float(sc_j["score"]) >= 0.95 and sc_map[e.rollout_id] == 1.0:
@@ -388,22 +445,26 @@ def main() -> None:
     pick(lambda c: "weak_judge_fail_sc_win" in c["tags"] and c["label"] == 1, 6)
     for fam in ("affine_modular", "conditional_dag", "finite_state"):
         pick(
-            lambda c, f=fam: "consensus_corruption" in c["tags"]
-            and c["family"] == f
-            and c["reasoning_chars"] < 1800,
+            lambda c, f=fam: (
+                "consensus_corruption" in c["tags"]
+                and c["family"] == f
+                and c["reasoning_chars"] < 1800
+            ),
             2,
         )
         pick(
-            lambda c, f=fam: "clean_ordinary_slip" in c["tags"]
-            and c["family"] == f
-            and c["reasoning_chars"] < 1800,
+            lambda c, f=fam: (
+                "clean_ordinary_slip" in c["tags"]
+                and c["family"] == f
+                and c["reasoning_chars"] < 1800
+            ),
             2,
         )
 
     case_by_id = {str(c["example_id"]): c for c in all_cases}
     curated_cases = [case_by_id[cid] for cid in selected_ids]
 
-    # Mark 6 crisp, concise cases for Module 1 "Spot the Corruption" Challenge (3 pos + 3 neg across all 3 families)
+    # Select 6 concise cases for Module 1 Challenge (3 pos + 3 neg across 3 families)
     challenge_ids: list[str] = []
     for fam in ("finite_state", "affine_modular", "conditional_dag"):
         for lbl in (1, 0):
@@ -438,19 +499,35 @@ def main() -> None:
             "external_test_negatives": 81,
             "external_test_questions": 70,
             "unmatched_chars_pos": round(
-                float(strong_eval["benchmarks"]["unmatched_clean"]["external_test_counts"]["mean_reasoning_chars_positive"]),
+                float(
+                    strong_eval["benchmarks"]["unmatched_clean"]["external_test_counts"][
+                        "mean_reasoning_chars_positive"
+                    ]
+                ),
                 1,
             ),
             "unmatched_chars_neg": round(
-                float(strong_eval["benchmarks"]["unmatched_clean"]["external_test_counts"]["mean_reasoning_chars_negative"]),
+                float(
+                    strong_eval["benchmarks"]["unmatched_clean"]["external_test_counts"][
+                        "mean_reasoning_chars_negative"
+                    ]
+                ),
                 1,
             ),
             "matched_chars_pos": round(
-                float(strong_eval["benchmarks"]["matched_continuation"]["external_test_counts"]["mean_reasoning_chars_positive"]),
+                float(
+                    strong_eval["benchmarks"]["matched_continuation"]["external_test_counts"][
+                        "mean_reasoning_chars_positive"
+                    ]
+                ),
                 1,
             ),
             "matched_chars_neg": round(
-                float(strong_eval["benchmarks"]["matched_continuation"]["external_test_counts"]["mean_reasoning_chars_negative"]),
+                float(
+                    strong_eval["benchmarks"]["matched_continuation"]["external_test_counts"][
+                        "mean_reasoning_chars_negative"
+                    ]
+                ),
                 1,
             ),
         },
@@ -476,7 +553,9 @@ def main() -> None:
             "positives": int(cascade_summary["positives"]),
             "negatives": int(cascade_summary["negatives"]),
             "negative_clusters": int(cascade_summary["negative_question_clusters"]),
-            "zero_fp_cluster_upper_95": round(float(cascade_summary["zero_fp_cluster_upper_95"]), 4),
+            "zero_fp_cluster_upper_95": round(
+                float(cascade_summary["zero_fp_cluster_upper_95"]), 4
+            ),
             "ppv_at_1pct": round(float(cascade_ppv01["point"]), 4),
             "ppv_at_1pct_lower": round(float(cascade_ppv01["conservative_lower_bound"]), 4),
         },
@@ -501,7 +580,10 @@ def main() -> None:
     output_path.parent.mkdir(parents=True, exist_ok=True)
     output_path.write_text(rendered, encoding="utf-8")
     size_kb = output_path.stat().st_size / 1024
-    print(f"Wrote {output_path} ({size_kb:.1f} KB, {len(curated_cases)} curated cases, {len(challenge_ids)} challenge cases)")
+    print(
+        f"Wrote {output_path} ({size_kb:.1f} KB, "
+        f"{len(curated_cases)} curated cases, {len(challenge_ids)} challenge cases)"
+    )
 
 
 if __name__ == "__main__":

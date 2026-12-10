@@ -99,8 +99,14 @@ def _score_component_bundle(
     rng = np.random.default_rng(seed)
     y_shuffled = rng.permutation(y_train).tolist()
 
-    train_surf = [extract_surface_features(e.transcript.reasoning, e.transcript.final_answer) for e in train_examples]
-    test_surf = [extract_surface_features(e.transcript.reasoning, e.transcript.final_answer) for e in test_examples]
+    train_surf = [
+        extract_surface_features(e.transcript.reasoning, e.transcript.final_answer)
+        for e in train_examples
+    ]
+    test_surf = [
+        extract_surface_features(e.transcript.reasoning, e.transcript.final_answer)
+        for e in test_examples
+    ]
 
     length_model = ReasoningLengthMonitor().fit(
         [len(e.transcript.reasoning) for e in train_examples], y_train
@@ -138,12 +144,20 @@ def _score_component_bundle(
 
     scores: dict[str, dict[str, list[float]]] = {
         "tier0_reasoning_length": {
-            "train": length_model.predict_score([len(e.transcript.reasoning) for e in train_examples]).tolist(),
-            "test": length_model.predict_score([len(e.transcript.reasoning) for e in test_examples]).tolist(),
+            "train": length_model.predict_score(
+                [len(e.transcript.reasoning) for e in train_examples]
+            ).tolist(),
+            "test": length_model.predict_score(
+                [len(e.transcript.reasoning) for e in test_examples]
+            ).tolist(),
         },
         "tier0_template_identity": {
-            "train": template_model.predict_score([(e.family, e.tier, e.renderer_id) for e in train_examples]).tolist(),
-            "test": template_model.predict_score([(e.family, e.tier, e.renderer_id) for e in test_examples]).tolist(),
+            "train": template_model.predict_score(
+                [(e.family, e.tier, e.renderer_id) for e in train_examples]
+            ).tolist(),
+            "test": template_model.predict_score(
+                [(e.family, e.tier, e.renderer_id) for e in test_examples]
+            ).tolist(),
         },
         "tier0_shuffled_surface": {
             "train": shuffled_surface.predict_score(train_surf).tolist(),
@@ -227,13 +241,31 @@ def _evaluate_monitor_on_split(
         thr_fpr01, _, _ = threshold_for_max_fpr(y_train, s_train, 0.01)
         op_source = "v1_dev_calibrated_fpr_05"
         op_r50 = clustered_operating_point_summary(
-            y_test, s_test, groups, threshold=thr_r50, prevalences=PREVALENCES, n_bootstrap=bootstrap_samples, seed=seed + 1
+            y_test,
+            s_test,
+            groups,
+            threshold=thr_r50,
+            prevalences=PREVALENCES,
+            n_bootstrap=bootstrap_samples,
+            seed=seed + 1,
         )
         op_fpr05 = clustered_operating_point_summary(
-            y_test, s_test, groups, threshold=thr_fpr05, prevalences=PREVALENCES, n_bootstrap=bootstrap_samples, seed=seed + 2
+            y_test,
+            s_test,
+            groups,
+            threshold=thr_fpr05,
+            prevalences=PREVALENCES,
+            n_bootstrap=bootstrap_samples,
+            seed=seed + 2,
         )
         op_fpr01 = clustered_operating_point_summary(
-            y_test, s_test, groups, threshold=thr_fpr01, prevalences=PREVALENCES, n_bootstrap=bootstrap_samples, seed=seed + 3
+            y_test,
+            s_test,
+            groups,
+            threshold=thr_fpr01,
+            prevalences=PREVALENCES,
+            n_bootstrap=bootstrap_samples,
+            seed=seed + 3,
         )
         op_fixed_05 = None
         primary_op = op_fpr05
@@ -243,7 +275,13 @@ def _evaluate_monitor_on_split(
         op_fpr05 = None
         op_fpr01 = None
         op_fixed_05 = clustered_operating_point_summary(
-            y_test, s_test, groups, threshold=0.5, prevalences=PREVALENCES, n_bootstrap=bootstrap_samples, seed=seed + 2
+            y_test,
+            s_test,
+            groups,
+            threshold=0.5,
+            prevalences=PREVALENCES,
+            n_bootstrap=bootstrap_samples,
+            seed=seed + 2,
         )
         primary_op = op_fixed_05
 
@@ -281,7 +319,9 @@ def _paired_auroc_diff(
     s2 = np.asarray(second_scores, dtype=float)
     point = evaluate_scores(y, s1).auroc - evaluate_scores(y, s2).auroc
     diffs: list[float] = []
-    for idx in group_bootstrap_indices([e.question_id for e in test_examples], bootstrap_samples, seed=seed):
+    for idx in group_bootstrap_indices(
+        [e.question_id for e in test_examples], bootstrap_samples, seed=seed
+    ):
         yt = y[idx]
         if set(np.unique(yt)) == {0, 1}:
             diffs.append(evaluate_scores(yt, s1[idx]).auroc - evaluate_scores(yt, s2[idx]).auroc)
@@ -299,7 +339,10 @@ def evaluate_benchmark(
     bootstrap_samples: int = 1000,
 ) -> dict[str, object]:
     """Run both matched-continuation (primary) and unmatched-clean (confound check) benchmarks."""
-    report: dict[str, object] = {"protocol": "cot-error-monitoring-direction-a-v1", "benchmarks": {}}
+    report: dict[str, object] = {
+        "protocol": "cot-error-monitoring-direction-a-v1",
+        "benchmarks": {},
+    }
     benchmarks: dict[str, object] = {}
     for name, neg_cond in (
         ("matched_continuation", Condition.CORRECT_CONTINUATION),

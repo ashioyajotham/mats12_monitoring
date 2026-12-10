@@ -28,14 +28,12 @@ def test_showcase_bundle_matches_committed_results_and_judge_artifacts() -> None
 
 
 def test_every_displayed_headline_matches_claim_ledger_and_results() -> None:
-    """Cross-check every headline metric across results/, showcase bundle, App.tsx, and claim_ledger."""
+    """Cross-check headline metrics across results/, showcase bundle, README, and claim_ledger."""
     strong = json.loads((REPO_ROOT / "results/matched_benchmark_eval.json").read_text("utf-8"))
     weak = json.loads(
         (REPO_ROOT / "results/matched_benchmark_eval_flashlite.json").read_text("utf-8")
     )
-    bundle = json.loads(
-        (REPO_ROOT / "web/public/data/showcase_bundle.json").read_text("utf-8")
-    )
+    bundle = json.loads((REPO_ROOT / "web/public/data/showcase_bundle.json").read_text("utf-8"))
     ledger = (REPO_ROOT / "results/claim_ledger.md").read_text("utf-8")
     readme = (REPO_ROOT / "README.md").read_text("utf-8")
 
@@ -60,7 +58,10 @@ def test_every_displayed_headline_matches_claim_ledger_and_results() -> None:
     assert m_match["tier1_context_aware_judge"]["operating_point_source"] == "fixed_cutoff_0.5"
     assert m_match["tier1_context_aware_judge"]["transferred_max_fpr_05"] is None
     assert w_match["tier1_context_aware_judge"]["operating_point_source"] == "fixed_cutoff_0.5"
-    assert m_match["tier2_unconditioned_self_consistency"]["operating_point_source"] == "v1_dev_calibrated_fpr_05"
+    assert (
+        m_match["tier2_unconditioned_self_consistency"]["operating_point_source"]
+        == "v1_dev_calibrated_fpr_05"
+    )
 
     strong_ctx_ppv = next(
         r["point"]

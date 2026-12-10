@@ -1,17 +1,12 @@
 import copy
-import hashlib
-import json
 from collections import Counter
-from pathlib import Path
 
-from src.audit import sha256_file
 from src.datasets.procedural_math_v2 import (
     FAMILIES_V2,
     TIERS_V2,
     generate_candidate_bank_v2,
     verify_problem_v2,
 )
-from src.tasks import MathProblem, read_jsonl
 
 
 def test_v2_bank_is_deterministic_balanced_and_dual_verified() -> None:
@@ -20,8 +15,7 @@ def test_v2_bank_is_deterministic_balanced_and_dual_verified() -> None:
     assert first == second
     assert first_certificates == second_certificates
     assert Counter(
-        (row.metadata["generator_family"], row.metadata["difficulty_tier"])
-        for row in first
+        (row.metadata["generator_family"], row.metadata["difficulty_tier"]) for row in first
     ) == Counter({(family, tier): 2 for family in FAMILIES_V2 for tier in TIERS_V2})
     assert all(
         verify_problem_v2(problem, certificate)

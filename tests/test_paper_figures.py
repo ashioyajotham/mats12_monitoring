@@ -24,7 +24,9 @@ def _module():
 def test_paper_figures_are_deterministic_valid_svgs(tmp_path: Path) -> None:
     module = _module()
     matched = json.loads((REPO_ROOT / "results/matched_benchmark_eval.json").read_text())
-    flashlite = json.loads((REPO_ROOT / "results/matched_benchmark_eval_flashlite.json").read_text())
+    flashlite = json.loads(
+        (REPO_ROOT / "results/matched_benchmark_eval_flashlite.json").read_text()
+    )
     v2 = json.loads((REPO_ROOT / "results/causal_audit_v2_qualification.json").read_text())
     v21_gate = json.loads((REPO_ROOT / "results/causal_audit_v21_confirmatory.json").read_text())
     generated = {

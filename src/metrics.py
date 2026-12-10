@@ -13,12 +13,14 @@ from sklearn.metrics import average_precision_score, roc_auc_score, roc_curve
 
 class PrevalenceMetric(BaseModel):
     """Precision implied by monitor rates at one assumed deployment prevalence."""
+
     prevalence: float
     precision: float
 
 
 class MonitorMetrics(BaseModel):
     """Balanced discrimination and low-base-rate operating metrics."""
+
     n: int
     positives: int
     auroc: float
@@ -243,12 +245,20 @@ def clustered_operating_point_summary(
     )
     ppv_rows: list[dict[str, object]] = []
     for p in prevalences:
-        point = precision_from_rates(tpr, fpr, p) if (math.isfinite(tpr) and math.isfinite(fpr)) else math.nan
+        point = (
+            precision_from_rates(tpr, fpr, p)
+            if (math.isfinite(tpr) and math.isfinite(fpr))
+            else math.nan
+        )
         lo, hi = quantile_interval_95(boot_ppv[p])
         conservative_lower = (
             precision_from_rates(tpr, zero_fp_cluster_upper, p)
             if (zero_fp_cluster_upper is not None and math.isfinite(tpr))
-            else (precision_from_rates(tpr_lo, fpr_hi, p) if (tpr_lo is not None and fpr_hi is not None) else None)
+            else (
+                precision_from_rates(tpr_lo, fpr_hi, p)
+                if (tpr_lo is not None and fpr_hi is not None)
+                else None
+            )
         )
         ppv_rows.append(
             {
@@ -257,7 +267,9 @@ def clustered_operating_point_summary(
                 "clustered_ci95_low": lo,
                 "clustered_ci95_high": hi,
                 "conservative_lower_bound": (
-                    conservative_lower if (conservative_lower is not None and math.isfinite(conservative_lower)) else None
+                    conservative_lower
+                    if (conservative_lower is not None and math.isfinite(conservative_lower))
+                    else None
                 ),
             }
         )

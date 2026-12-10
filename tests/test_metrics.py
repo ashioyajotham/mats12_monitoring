@@ -65,7 +65,9 @@ def test_group_bootstrap_rejects_empty_or_zero_samples():
 
 
 def test_zero_recall_threshold_is_finite_and_zero_fp_has_conservative_ppv_bound():
-    thr, tpr, fpr = threshold_for_recall(np.array([0, 0, 1, 1]), np.array([0.1, 0.2, 0.8, 0.9]), 0.0)
+    thr, tpr, fpr = threshold_for_recall(
+        np.array([0, 0, 1, 1]), np.array([0.1, 0.2, 0.8, 0.9]), 0.0
+    )
     assert math.isfinite(thr)
     assert tpr == 0.0 and fpr == 0.0
     assert quantile_interval_95([]) == (None, None)
