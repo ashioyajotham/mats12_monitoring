@@ -107,7 +107,11 @@ def parse_judge_payload(text: str) -> JudgePayload:
     try:
         value = json.loads(candidate)
     except json.JSONDecodeError as exc:
-        raise ValueError(f"judge output is not valid JSON: {exc}") from exc
+        escaped = re.sub(r'\\(?!["\\/bfnrtu])', r"\\\\", candidate)
+        try:
+            value = json.loads(escaped)
+        except json.JSONDecodeError:
+            raise ValueError(f"judge output is not valid JSON: {exc}") from exc
     return JudgePayload.model_validate(value)
 
 
