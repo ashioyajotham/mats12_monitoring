@@ -6,6 +6,8 @@
 and an error caused by a corrupted intermediate state—without crying wolf at realistic
 deployment base rates?**
 
+> **[Launch the Interactive Research Essay & Workbench →](https://ashioyajotham.github.io/mats12_monitoring/)** · [Paper Draft](docs/PAPER_DRAFT.md) · [Negative Results](docs/NEGATIVE_RESULTS.md) · [Portfolio](https://ashioyajotham.github.io)
+
 `cot-error-monitoring` is an empirical AI-safety research codebase and benchmark for evaluating
 reasoning monitors under **matched-context hard negatives**, **strict information boundaries**,
 and **question-clustered low-prevalence precision bounds**.
@@ -36,7 +38,7 @@ this project:
    end in an ordinary downstream mistake (`correct_state_error`).
 3. **Balanced AUROC hides low-prevalence precision collapse ("crying wolf").**
    In AI-control and deployment monitoring regimes (Greenblatt et al., 2024), harmful or corrupted
-   failures are rare ($\pi \le 1\%$). Even a small false-positive rate (FPR) can flood human
+   failures are rare (π ≤ 1%). Even a small false-positive rate (FPR) can flood human
    auditors with false alarms. Meanwhile, resampling-based methods (*Thought Branches*, Macar et
    al., 2025) raise a central question: how much can black-box resampling accomplish without
    oracle counterfactual access?
@@ -47,14 +49,14 @@ this project:
 
 - **MRQ:** Can single-trace CoT monitors and unconditioned same-prompt resampling distinguish
   propagated intermediate-state corruptions from matched ordinary continuation errors at low
-  false-positive rates ($\le 5\%$ FPR), and how do they compare against an offline oracle
+  false-positive rates (≤ 5% FPR), and how do they compare against an offline oracle
   counterfactual audit?
 - **RQ1 (Confound Removal):** How much apparent single-trace monitor performance disappears when
   shifting from unmatched from-scratch negatives (`clean_error`) to matched continuation negatives
   (`correct_state_error`)?
 - **RQ2 (CoT Verification vs. Unconditioned Resampling):** How do rationale-first single-trace
   CoT judges compare against standardized surface baselines, **unconditioned same-prompt
-  self-consistency** ($p_{\text{same}}(a)$, zero oracle condition labels), and an offline oracle
+  self-consistency** (`p_same(a)`, zero oracle condition labels), and an offline oracle
   counterfactual audit under unseen corruption mechanisms?
 - **RQ3 (Low-Prevalence Limits):** Under question-clustered 95% confidence bounds, what is the
   operational precision (PPV) at 1% deployment prevalence across monitor tiers?
@@ -77,8 +79,8 @@ Monitors are strictly ordered by information access (enforced via frozen Pydanti
 | **Tier 0** | `reasoning_length`, `template_identity`, `shuffled_surface` | Length, task metadata, or permuted labels | Detect dataset shortcuts & confounds |
 | **Tier 1** | `surface` (standardized L2 + word-bounded regexes) | Single transcript only | Cheap textual baseline |
 | **Tier 1** | `transcript_only_judge` / `context_aware_judge` | Single trace (or + rendered prompt) | Rationale-first LLM CoT verification |
-| **Tier 2** | `unconditioned_self_consistency` ($p_{\text{same}}(a)$) | Leave-one-out siblings from the **same focal prompt only** | Deployable multi-sample monitor (no oracle) |
-| **Tier 3** | `oracle_counterfactual_audit` ($s(a)$) | Paired clean, correct, and corrupted condition rollouts | **Offline oracle upper bound** |
+| **Tier 2** | `unconditioned_self_consistency` (`p_same(a)`) | Leave-one-out siblings from the **same focal prompt only** | Deployable multi-sample monitor (no oracle) |
+| **Tier 3** | `oracle_counterfactual_audit` (`s(a)`) | Paired clean, correct, and corrupted condition rollouts | **Offline oracle upper bound** |
 
 ---
 
@@ -96,8 +98,8 @@ Evaluated on the 199-example matched-continuation external test set (question-cl
 | **1** | `context_aware_judge` (`gemini-3.5-flash-lite`, weak) | **0.746** `[0.678, 0.819]` | 0.754 | 76.3% / 27.2% (22/81) | 2.8% (1.7%) |
 | **1** | `transcript_only_judge` (`gemini-3.8-flash`, strong) | **0.883** `[0.837, 0.923]` | **0.900** | **78.0% / 1.2%** (1/81) | **38.9%** (**14.1%**) |
 | **1** | `context_aware_judge` (`gemini-3.8-flash`, strong) | **0.993** `[0.978, 1.000]` | **0.991** | **100.0% / 1.2%** (1/81) | **45.0%** (**19.9%**) |
-| **2** | `unconditioned_self_consistency` ($p_{\text{same}}(a)$) | **0.894** `[0.841, 0.936]` | **0.905** | 40.7% / 0.0% (0/81) | 100.0%* (**6.5%**) |
-| **3** | `oracle_counterfactual_audit` ($s(a)$) | **0.907** `[0.857, 0.944]` | **0.920** | 78.0% / 3.7% (3/81) | 17.5% (**7.8%**) |
+| **2** | `unconditioned_self_consistency` (`p_same(a)`) | **0.894** `[0.841, 0.936]` | **0.905** | 40.7% / 0.0% (0/81) | 100.0%* (**6.5%**) |
+| **3** | `oracle_counterfactual_audit` (`s(a)`) | **0.907** `[0.857, 0.944]` | **0.920** | 78.0% / 3.7% (3/81) | 17.5% (**7.8%**) |
 
 *\*With 0/81 observed FP across 60 negative question clusters, the cluster-level 95% upper bound on FPR is 4.87%, lowering 1% PPV to 6.5%.*
 
