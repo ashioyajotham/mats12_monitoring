@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import random
 from collections import Counter, defaultdict
 
 from src.causal_audit_v2 import FAMILIES, MECHANISMS
