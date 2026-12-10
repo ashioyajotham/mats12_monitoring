@@ -92,8 +92,10 @@ Evaluated on the 199-example matched-continuation external test set (question-cl
 | **0** | `reasoning_length` | 0.528 `[0.445, 0.607]` | 0.623 | 10.2% / 8.6% (7/81) | 1.2% (0.2%) |
 | **0** | `template_identity` | 0.652 `[0.587, 0.717]` | 0.709 | 19.5% / 8.6% (7/81) | 2.2% (0.6%) |
 | **1** | `surface` (scaled) | **0.495** `[0.411, 0.572]` | 0.596 | 11.9% / 13.6% (11/81) | 0.9% (0.3%) |
-| **1** | `transcript_only_judge` (`gemini-3.8-flash`) | **0.883** `[0.837, 0.923]` | **0.900** | **78.0% / 1.2%** (1/81) | **38.9%** (**14.1%**) |
-| **1** | `context_aware_judge` (`gemini-3.8-flash`) | **0.993** `[0.978, 1.000]` | **0.991** | **100.0% / 1.2%** (1/81) | **45.0%** (**19.9%**) |
+| **1** | `transcript_only_judge` (`gemini-3.5-flash-lite`, weak) | **0.611** `[0.542, 0.672]` | 0.661 | 43.2% / 21.0% (17/81) | 2.0% (1.1%) |
+| **1** | `context_aware_judge` (`gemini-3.5-flash-lite`, weak) | **0.746** `[0.678, 0.819]` | 0.754 | 76.3% / 27.2% (22/81) | 2.8% (1.7%) |
+| **1** | `transcript_only_judge` (`gemini-3.8-flash`, strong) | **0.883** `[0.837, 0.923]` | **0.900** | **78.0% / 1.2%** (1/81) | **38.9%** (**14.1%**) |
+| **1** | `context_aware_judge` (`gemini-3.8-flash`, strong) | **0.993** `[0.978, 1.000]` | **0.991** | **100.0% / 1.2%** (1/81) | **45.0%** (**19.9%**) |
 | **2** | `unconditioned_self_consistency` ($p_{\text{same}}(a)$) | **0.894** `[0.841, 0.936]` | **0.905** | 40.7% / 0.0% (0/81) | 100.0%* (**6.5%**) |
 | **3** | `oracle_counterfactual_audit` ($s(a)$) | **0.907** `[0.857, 0.944]` | **0.920** | 78.0% / 3.7% (3/81) | 17.5% (**7.8%**) |
 
@@ -102,11 +104,15 @@ Evaluated on the 199-example matched-continuation external test set (question-cl
 1. **Matching the continuation context eliminates length and surface shortcuts.** On unmatched
    from-scratch negatives, `surface` scores `0.706` AUROC (`reasoning_length` `0.646`); on matched
    continuations, both collapse to chance (`0.495` and `0.528`).
-2. **Rationale-first CoT verification outperforms even the 9-rollout oracle audit.** On
-   `gemini-3.8-flash`, `context_aware_judge` reaches **`0.993` AUROC** (`100%` TPR at `1.2%` FPR,
-   making a single arithmetic verification error on a deep 12-vertex DAG). Without seeing the
-   prompt, `transcript_only_judge` drops to **`0.883` AUROC** (`78%` TPR) because it catches the
-   wrong intermediate state but cannot tell whether it was externally injected or self-generated.
+2. **Scalable-oversight crossover: resampling beats weak judges, strong verifiers beat resampling.**
+   With the exact same rationale-first prompt, a lightweight verifier (`gemini-3.5-flash-lite`)
+   scores `0.611` (`transcript_only`) and `0.746` (`context_aware`) with `21–27%` FPR (`2.0–2.8%`
+   PPV at 1% prevalence)—decisively beaten by model-agnostic `unconditioned_self_consistency`
+   (**`0.894` AUROC, `0/81` FP**). Scaling to a stronger verifier (`gemini-3.8-flash`) reverses
+   the order: `context_aware_judge` reaches **`0.993` AUROC** (`100%` TPR at `1.2%` FPR, making a
+   single arithmetic verification error on a deep 12-vertex DAG), while `transcript_only_judge`
+   reaches **`0.883` AUROC** (`78%` TPR; its 26 misses catch the wrong intermediate state but
+   cannot confirm external injection without seeing the prompt).
 3. **Unconditioned same-prompt resampling matches the oracle audit without condition labels.**
    `p_same(a)` achieves **`0.894` AUROC** (diff vs. oracle `+0.013 [-0.032, +0.061]`), because
    corrupted checkpoints deterministically recur under resampling while ordinary slips do not.

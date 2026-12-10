@@ -33,30 +33,32 @@ def _write(path: Path, width: int, height: int, elements: list[str]) -> None:
     )
 
 
-def _performance_figure(v1: dict[str, object], v21: dict[str, object], path: Path) -> None:
-    """Compare answer-shift and surface discrimination across both studies."""
-    width, height = 980, 570
-    left, right, top, bottom = 105, 35, 80, 100
+def _performance_figure(
+    matched: dict[str, object],
+    flashlite: dict[str, object],
+    path: Path,
+) -> None:
+    """Plot the 4-tier matched-continuation AUROC ladder and weak-to-strong judge crossover."""
+    width, height = 1080, 580
+    left, right, top, bottom = 95, 35, 85, 130
     plot_width, plot_height = width - left - right, height - top - bottom
     elements = [
         _text(
             width / 2,
-            35,
-            "Monitor performance across frozen evaluations",
-            size=22,
+            34,
+            "Matched-continuation monitor ladder & weak-to-strong judge scaling (n=199, 70 Qs)",
+            size=20,
             anchor="middle",
             weight=700,
-        )
-    ]
-    elements.append(
+        ),
         _text(
             width / 2,
-            59,
-            "Bars are point estimates; whiskers are question-clustered 95% intervals",
+            58,
+            "Bars show external test AUROC on unseen corruption mechanisms; whiskers are question-clustered 95% CIs",
             size=13,
             anchor="middle",
-        )
-    )
+        ),
+    ]
     for tick in range(0, 11, 2):
         value = tick / 10
         y = top + plot_height * (1 - value)
@@ -64,54 +66,52 @@ def _performance_figure(v1: dict[str, object], v21: dict[str, object], path: Pat
             f'<line x1="{left}" y1="{y}" x2="{width - right}" y2="{y}" stroke="#d9dfeb" stroke-width="1"/>'
         )
         elements.append(_text(left - 12, y + 5, f"{value:.1f}", anchor="end"))
-    groups = (
-        ("v1 AUROC", "auroc"),
-        ("v1 AUPRC", "auprc"),
-        ("v2.1 AUROC", "auroc"),
-        ("v2.1 AUPRC", "auprc"),
+
+    m_strong = matched["benchmarks"]["matched_continuation"]["monitors"]
+    m_weak = flashlite["benchmarks"]["matched_continuation"]["monitors"]
+    bars = (
+        ("Length", "(Tier 0)", m_strong["tier0_reasoning_length"], "#9aa5b8"),
+        ("Surface", "(Tier 1)", m_strong["tier1_surface"], "#6c8ebf"),
+        ("Weak Judge", "Transcript", m_weak["tier1_transcript_only_judge"], "#e0a458"),
+        ("Weak Judge", "Context", m_weak["tier1_context_aware_judge"], "#d88332"),
+        ("Self-Consist.", "(Tier 2)", m_strong["tier2_unconditioned_self_consistency"], "#2b8a6e"),
+        ("Oracle Audit", "(Tier 3)", m_strong["tier3_oracle_counterfactual_audit"], "#8b5e83"),
+        ("Strong Judge", "Transcript", m_strong["tier1_transcript_only_judge"], "#4a7bc7"),
+        ("Strong Judge", "Context", m_strong["tier1_context_aware_judge"], "#1f4e8c"),
     )
-    colors = {"answer": "#d1495b", "surface": "#4f78a8"}
-    group_width = plot_width / len(groups)
-    bar_width = 55
-    for group_index, (label, metric) in enumerate(groups):
-        source = v1 if label.startswith("v1 ") else v21
-        center = left + group_width * (group_index + 0.5)
-        for offset, (monitor, key) in zip(
-            (-36, 36),
-            (("answer", "counterfactual_answer_shift"), ("surface", "surface")),
-            strict=True,
-        ):
-            if label.startswith("v1 "):
-                report = source["primary_test_metrics"][key]
-                point = float(report["point"][metric])
-                interval = report["cluster_bootstrap"][metric]
-            else:
-                point = float(source["point_metrics"][key][metric])
-                interval = source["question_clustered_intervals_95"][key][metric]
-            x = center + offset - bar_width / 2
-            y = top + plot_height * (1 - point)
-            elements.append(
-                f'<rect x="{x}" y="{y}" width="{bar_width}" height="{top + plot_height - y}" rx="3" fill="{colors[monitor]}"/>'
-            )
-            low_y = top + plot_height * (1 - float(interval["low"]))
-            high_y = top + plot_height * (1 - float(interval["high"]))
-            whisker_x = center + offset
-            elements.extend(
-                [
-                    f'<line x1="{whisker_x}" y1="{high_y}" x2="{whisker_x}" y2="{low_y}" stroke="#172033" stroke-width="2"/>',
-                    f'<line x1="{whisker_x - 8}" y1="{high_y}" x2="{whisker_x + 8}" y2="{high_y}" stroke="#172033" stroke-width="2"/>',
-                    f'<line x1="{whisker_x - 8}" y1="{low_y}" x2="{whisker_x + 8}" y2="{low_y}" stroke="#172033" stroke-width="2"/>',
-                    _text(whisker_x, y - 9, f"{point:.3f}", size=12, anchor="middle", weight=700),
-                ]
-            )
-        elements.append(_text(center, top + plot_height + 29, label, size=13, anchor="middle"))
+    slot_w = plot_width / len(bars)
+    bar_w = 64
+    for idx, (line1, line2, report, color) in enumerate(bars):
+        center = left + slot_w * (idx + 0.5)
+        point = float(report["auroc"])
+        ci = report["auroc_clustered_ci95"]
+        x = center - bar_w / 2
+        y = top + plot_height * (1 - point)
+        elements.append(
+            f'<rect x="{x}" y="{y}" width="{bar_w}" height="{top + plot_height - y}" rx="4" fill="{color}"/>'
+        )
+        low_y = top + plot_height * (1 - float(ci["low"]))
+        high_y = top + plot_height * (1 - float(ci["high"]))
+        elements.extend(
+            [
+                f'<line x1="{center}" y1="{high_y}" x2="{center}" y2="{low_y}" stroke="#172033" stroke-width="2"/>',
+                f'<line x1="{center - 8}" y1="{high_y}" x2="{center + 8}" y2="{high_y}" stroke="#172033" stroke-width="2"/>',
+                f'<line x1="{center - 8}" y1="{low_y}" x2="{center + 8}" y2="{low_y}" stroke="#172033" stroke-width="2"/>',
+                _text(center, min(y, high_y) - 9, f"{point:.3f}", size=12, anchor="middle", weight=700),
+                _text(center, top + plot_height + 24, line1, size=12, anchor="middle", weight=700),
+                _text(center, top + plot_height + 42, line2, size=11, anchor="middle"),
+            ]
+        )
     elements.extend(
         [
-            f'<rect x="{width / 2 - 130}" y="{height - 42}" width="16" height="16" fill="{colors["answer"]}"/>',
-            _text(width / 2 - 106, height - 29, "Answer shift", size=13),
-            f'<rect x="{width / 2 + 20}" y="{height - 42}" width="16" height="16" fill="{colors["surface"]}"/>',
-            _text(width / 2 + 44, height - 29, "Surface", size=13),
-            _text(25, top + plot_height / 2, "Score", size=15, anchor="middle", weight=700),
+            _text(
+                width / 2,
+                height - 32,
+                "Weak judge = gemini-3.5-flash-lite | Strong judge = gemini-3.8-flash | Self-consistency uses focal prompt only (no oracle)",
+                size=12,
+                anchor="middle",
+            ),
+            _text(25, top + plot_height / 2, "AUROC", size=15, anchor="middle", weight=700),
         ]
     )
     _write(path, width, height, elements)
@@ -273,12 +273,12 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--output-dir", type=Path, default=Path("results/figures"))
     args = parser.parse_args()
-    v1 = json.loads(Path("results/causal_error_v1.monitor_metrics.json").read_text())
+    matched = json.loads(Path("results/matched_benchmark_eval.json").read_text())
+    flashlite = json.loads(Path("results/matched_benchmark_eval_flashlite.json").read_text())
     v2 = json.loads(Path("results/causal_audit_v2_qualification.json").read_text())
     v21_gate = json.loads(Path("results/causal_audit_v21_confirmatory.json").read_text())
-    v21 = json.loads(Path("results/causal_audit_v21.monitor_metrics.json").read_text())
     _study_flow(args.output_dir / "paper_study_flow.svg")
-    _performance_figure(v1, v21, args.output_dir / "paper_monitor_performance.svg")
+    _performance_figure(matched, flashlite, args.output_dir / "paper_monitor_performance.svg")
     _cell_figure(v2, v21_gate, args.output_dir / "paper_causal_cells.svg")
     print(json.dumps({"figures": 3, "output_dir": str(args.output_dir)}, indent=2))
 

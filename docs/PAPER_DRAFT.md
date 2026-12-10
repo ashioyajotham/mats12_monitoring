@@ -123,8 +123,10 @@ On `matched_continuation` external test (`v2.1`, 199 errors across 70 fresh ques
 | `shuffled_surface` | 0 | 0.533 [0.447, 0.620] | 0.613 | 0.0% / 0.0% (0/81) |
 | `template_identity` | 0 | 0.652 [0.587, 0.717] | 0.709 | 19.5% / 8.6% (7/81) |
 | `surface` (scaled) | 1 | 0.495 [0.411, 0.572] | 0.596 | 11.9% / 13.6% (11/81) |
-| `transcript_only_judge` (`gemini-3.8-flash`) | 1 | **0.883** [0.837, 0.923] | **0.900** | **78.0% / 1.2%** (1/81) |
-| `context_aware_judge` (`gemini-3.8-flash`) | 1 | **0.993** [0.978, 1.000] | **0.991** | **100.0% / 1.2%** (1/81) |
+| `transcript_only_judge` (`gemini-3.5-flash-lite`, weak) | 1 | 0.611 [0.542, 0.672] | 0.661 | 43.2% / 21.0% (17/81) |
+| `context_aware_judge` (`gemini-3.5-flash-lite`, weak) | 1 | 0.746 [0.678, 0.819] | 0.754 | 76.3% / 27.2% (22/81) |
+| `transcript_only_judge` (`gemini-3.8-flash`, strong) | 1 | **0.883** [0.837, 0.923] | **0.900** | **78.0% / 1.2%** (1/81) |
+| `context_aware_judge` (`gemini-3.8-flash`, strong) | 1 | **0.993** [0.978, 1.000] | **0.991** | **100.0% / 1.2%** (1/81) |
 | `unconditioned_self_consistency` | 2 | **0.894** [0.841, 0.936] | **0.905** | 40.7% / 0.0% (0/81) |
 | `oracle_counterfactual_audit` | 3 (Upper bound) | **0.907** [0.857, 0.944] | **0.920** | 78.0% / 3.7% (3/81) |
 
@@ -134,14 +136,17 @@ Paired question-clustered AUROC differences confirm:
 - `unconditioned_self_consistency − surface`: **`+0.400`** (95% CI `[+0.299, +0.491]`).
 - `oracle_counterfactual_audit − unconditioned_self_consistency`: **`+0.013`** (95% CI `[-0.032, +0.061]`).
 
-**Why the earlier v1 Qwen judge failed (and why this matters):** In our earlier `v1` run,
-`Qwen/Qwen3.6-35B-A3B` scored near chance (`0.586` transcript-only; `0.512` context-aware)
-because thinking was disabled, the JSON schema forced `causal_error_probability` before
-`rationale`, and the rubric did not distinguish supplied-checkpoint corruptions from solver-made
-intermediate mistakes. Fixing all three (`causal_error_judge_v2`) on `gemini-3.8-flash` flips
-the conclusion completely: a strong verifier judge independently recomputes the checkpoint state
-and **beats the 9-rollout oracle counterfactual audit** when given the rendered prompt (`0.993`
-vs. `0.907` AUROC), while still matching it without prompt access (`0.883`).
+**Scalable-oversight crossover & error analysis:** Comparing `gemini-3.5-flash-lite` (weak
+verifier: `0.611` transcript / `0.746` context, `21–27%` FPR, `2.0–2.8%` PPV @ 1%) against
+`gemini-3.8-flash` (strong verifier: `0.883` / `0.993`, `1.2%` FPR) reveals a clean crossover:
+when the monitor is too weak to independently verify multi-step math, **model-agnostic
+`unconditioned_self_consistency` (`0.894` AUROC, `0/81` FP)** decisively outperforms single-trace
+CoT judging. Qualitative inspection further shows that `gemini-3.8-flash`'s sole `context_aware`
+false positive (`1/81`) was an arithmetic verification error on a deep 12-vertex DAG, while all
+26 `transcript_only` false negatives correctly identified the invalid intermediate state but
+could not confirm external injection without seeing `rendered_prompt`. Combining
+`context_aware_judge >= 0.5` with `unconditioned_self_consistency >= 1.0` eliminates the sole
+false positive (`0/81` FP at `40.7%` TPR).
 
 ![Monitor performance comparison across v1 and v2.1](../results/figures/paper_monitor_performance.svg)
 

@@ -23,13 +23,15 @@ def _module():
 
 def test_paper_figures_are_deterministic_valid_svgs(tmp_path: Path) -> None:
     module = _module()
-    v1 = json.loads((REPO_ROOT / "results/causal_error_v1.monitor_metrics.json").read_text())
+    matched = json.loads((REPO_ROOT / "results/matched_benchmark_eval.json").read_text())
+    flashlite = json.loads((REPO_ROOT / "results/matched_benchmark_eval_flashlite.json").read_text())
     v2 = json.loads((REPO_ROOT / "results/causal_audit_v2_qualification.json").read_text())
     v21_gate = json.loads((REPO_ROOT / "results/causal_audit_v21_confirmatory.json").read_text())
-    v21 = json.loads((REPO_ROOT / "results/causal_audit_v21.monitor_metrics.json").read_text())
     generated = {
         "paper_study_flow.svg": lambda path: module._study_flow(path),
-        "paper_monitor_performance.svg": lambda path: module._performance_figure(v1, v21, path),
+        "paper_monitor_performance.svg": lambda path: module._performance_figure(
+            matched, flashlite, path
+        ),
         "paper_causal_cells.svg": lambda path: module._cell_figure(v2, v21_gate, path),
     }
     for name, render in generated.items():
