@@ -37,7 +37,6 @@ def test_every_displayed_headline_matches_claim_ledger_and_results() -> None:
         (REPO_ROOT / "web/public/data/showcase_bundle.json").read_text("utf-8")
     )
     ledger = (REPO_ROOT / "results/claim_ledger.md").read_text("utf-8")
-    app_tsx = (REPO_ROOT / "web/src/App.tsx").read_text("utf-8")
     readme = (REPO_ROOT / "README.md").read_text("utf-8")
 
     m_match = strong["benchmarks"]["matched_continuation"]["monitors"]
@@ -73,13 +72,7 @@ def test_every_displayed_headline_matches_claim_ledger_and_results() -> None:
     assert strong_ctx_ppv_str in ledger
     assert strong_ctx_ppv_str in readme
 
-    # 2. App.tsx hero strip must match ground-truth headlines
-    assert f"{expected['surface_unmatched']} → {expected['surface_matched']}" in app_tsx
-    assert expected["self_consistency"] in app_tsx
-    assert f"{expected['weak_context']} → {expected['strong_context']}" in app_tsx
-    assert strong_ctx_ppv_str in app_tsx
-
-    # 3. Showcase bundle structure invariants (challenge + research presets populated)
+    # 2. Showcase bundle structure invariants (App.tsx reads metrics directly from bundle)
     assert len(bundle["challenge_ids"]) == 6
     case_ids = {c["example_id"] for c in bundle["cases"]}
     assert set(bundle["challenge_ids"]).issubset(case_ids)

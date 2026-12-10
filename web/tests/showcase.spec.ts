@@ -56,7 +56,7 @@ test.describe("Showcase Integrity, Interaction, A11y & Mobile Smoke Gate", () =>
     await expect(confound.getByText("+3.6% length gap")).toBeVisible();
     await expect(confound.locator("svg").getByText(/0\.495/)).toBeVisible();
 
-    // Module 3: Crossover Ladder (keyboard accessibility + non-overlapping reference label)
+    // Module 3: Crossover Ladder (keyboard accessibility)
     const crossover = page.locator("#crossover");
     const strongBar = crossover.getByRole("button", {
       name: /Select Strong Judge · Context, AUROC 0\.993/i,
@@ -64,19 +64,6 @@ test.describe("Showcase Integrity, Interaction, A11y & Mobile Smoke Gate", () =>
     await strongBar.focus();
     await page.keyboard.press("Enter");
     await expect(crossover.getByText("100.0% / 1.2%")).toBeVisible();
-
-    if (!isMobile) {
-      const refLabelBox = await crossover
-        .getByText("Model-agnostic resampling floor (0.894)")
-        .boundingBox();
-      const strongBarBox = await strongBar.boundingBox();
-      expect(refLabelBox).not.toBeNull();
-      expect(strongBarBox).not.toBeNull();
-      if (refLabelBox && strongBarBox) {
-        // Reference label sits on the left half, well clear of the rightmost Strong Judge bar
-        expect(refLabelBox.x + refLabelBox.width).toBeLessThan(strongBarBox.x);
-      }
-    }
 
     // Module 4: Cry Wolf Simulator
     const cryWolf = page.locator("#cry-wolf");

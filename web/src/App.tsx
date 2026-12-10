@@ -52,6 +52,12 @@ export function App() {
     .map((id) => bundle.cases.find((c) => c.example_id === id))
     .filter((c): c is ShowcaseBundle["cases"][number] => Boolean(c));
 
+  const byId = Object.fromEntries(bundle.matched_monitors.map((m) => [m.id, m]));
+  const surfaceConf = bundle.confound_comparison.find((r) => r.id === "tier1_surface");
+  const scMonitor = byId["self_consistency"];
+  const weakCtx = byId["weak_context"];
+  const strongCtx = byId["strong_context"];
+
   return (
     <>
       <header className="top-bar">
@@ -130,7 +136,9 @@ export function App() {
             <div className="metric-strip">
               <div className="metric-cell">
                 <div className="metric-val" style={{ color: "var(--alert-vermilion)" }}>
-                  0.706 → 0.495
+                  {surfaceConf
+                    ? `${surfaceConf.unmatched_auroc.toFixed(3)} → ${surfaceConf.matched_auroc.toFixed(3)}`
+                    : "—"}
                 </div>
                 <div className="metric-lbl">
                   Surface AUROC collapse once prompt &amp; length are matched
@@ -138,15 +146,18 @@ export function App() {
               </div>
               <div className="metric-cell">
                 <div className="metric-val" style={{ color: "var(--tier-2-sc)" }}>
-                  0.894
+                  {scMonitor ? scMonitor.auroc.toFixed(3) : "—"}
                 </div>
                 <div className="metric-lbl">
-                  Unconditioned self-consistency AUROC (zero oracle labels, 0/81 FP)
+                  Unconditioned self-consistency AUROC (zero oracle labels,{" "}
+                  {scMonitor ? `${scMonitor.fp}/${scMonitor.negatives}` : "0/81"} FP)
                 </div>
               </div>
               <div className="metric-cell">
                 <div className="metric-val" style={{ color: "var(--tier-1-strong)" }}>
-                  0.746 → 0.993
+                  {weakCtx && strongCtx
+                    ? `${weakCtx.auroc.toFixed(3)} → ${strongCtx.auroc.toFixed(3)}`
+                    : "—"}
                 </div>
                 <div className="metric-lbl">
                   Weak vs. strong context-aware judge scaling across the crossover
@@ -154,10 +165,17 @@ export function App() {
               </div>
               <div className="metric-cell">
                 <div className="metric-val" style={{ color: "var(--tier-1-weak)" }}>
-                  45.0%
+                  {strongCtx?.ppv_at_1pct != null
+                    ? `${(strongCtx.ppv_at_1pct * 100).toFixed(1)}%`
+                    : "—"}
                 </div>
                 <div className="metric-lbl">
-                  1% prevalence PPV even at 0.993 AUROC (19.9% clustered lower bound)
+                  1% prevalence PPV even at {strongCtx ? strongCtx.auroc.toFixed(3) : "0.993"}{" "}
+                  AUROC (
+                  {strongCtx?.ppv_at_1pct_lower != null
+                    ? `${(strongCtx.ppv_at_1pct_lower * 100).toFixed(1)}%`
+                    : "19.9%"}{" "}
+                  clustered lower bound)
                 </div>
               </div>
             </div>

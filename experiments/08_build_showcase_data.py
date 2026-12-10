@@ -207,12 +207,7 @@ def main() -> None:
     parser.add_argument(
         "--check",
         action="store_true",
-        help="Regenerate bundle (full if local rollouts exist, else CI artifact check) and fail on drift.",
-    )
-    parser.add_argument(
-        "--verify-ci",
-        action="store_true",
-        help="Verify committed showcase_bundle.json against committed results/ artifacts only.",
+        help="Regenerate bundle (full if local rollouts exist, else committed artifact check) and fail on drift.",
     )
     args = parser.parse_args()
 
@@ -222,7 +217,7 @@ def main() -> None:
         / "data/generated/tinker_causal_audit_v21_confirmatory_20260831T121459Z/rollouts.jsonl"
     )
 
-    if args.verify_ci or (args.check and not rollouts_path.is_file()):
+    if args.check and not rollouts_path.is_file():
         errors = verify_bundle_against_committed_artifacts(output_path)
         if errors:
             for err in errors:

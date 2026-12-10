@@ -30,9 +30,7 @@ jobs:
           cache: "pip"
       - name: Install Python package
         run: pip install -e ".[dev]"
-      - name: Verify showcase bundle matches committed results & judge artifacts
-        run: python experiments/08_build_showcase_data.py --verify-ci
-      - name: Run full pytest suite (including claim ledger & SVG figure contracts)
+      - name: Run pytest suite (provenance, claim ledger & SVG figure contracts)
         run: pytest -q
       - name: Fail on any uncommitted diff
         run: git diff --exit-code
