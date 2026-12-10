@@ -1,0 +1,39 @@
+:root {
+  /* Archival paper palette (Distill.pub / Alignment Science) */
+  --bg-paper: #faf9f5;
+  --bg-surface: #f2f0e8;
+  --bg-elevated: #ffffff;
+  --bg-code: #f5f3ec;
+  --border-hairline: #e2ddd2;
+  --border-strong: #c9c2b4;
+
+  --ink-primary: #14181f;
+  --ink-secondary: #4c5564;
+  --ink-muted: #768090;
+
+  /* Semantic monitor-tier accents */
+  --tier-0: #8b95a5;
+  --tier-1-surface: #5e81ac;
+  --tier-1-weak: #c87d2b;
+  --tier-1-weak-soft: #fdf4e7;
+  --tier-1-strong: #1e4d8c;
+  --tier-1-strong-soft: #edf3fb;
+  --tier-2-sc: #1f7a5c;
+  --tier-2-sc-soft: #eaf6f1;
+  --tier-3-oracle: #7a4b76;
+  --tier-3-oracle-soft: #f5eef4;
+  --alert-vermilion: #c43e3e;
+  --alert-vermilion-soft: #fdf0ef;
+
+  /* Typography */
+  --font-serif: "Newsreader", Georgia, "Times New Roman", serif;
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Layout */
+  --rail-width: 220px;
+  --prose-max: 70ch;
+  --figure-max: 980px;
+  --radius-sm: 4px;
+  --radius-md: 8px;
+}

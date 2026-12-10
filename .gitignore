@@ -84,3 +84,7 @@ results/*.jsonl
 !results/causal_error_v1.monitor_metrics.json
 !results/causal_error_v1.monitor_metrics.manifest.json
 !results/figures/.gitkeep
+
+# Web showcase build artifacts
+web/node_modules/
+web/dist/
