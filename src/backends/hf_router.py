@@ -53,6 +53,8 @@ class HFRouterBackend:
         base_url: str = DEFAULT_HF_BASE_URL,
         timeout_seconds: float = 120.0,
         max_retries: int = 3,
+        json_mode: bool = True,
+        reasoning_effort: str | None = None,
         client: httpx.Client | None = None,
     ):
         """Initialize the HF Router client with bounded retries and timeout."""
@@ -67,6 +69,8 @@ class HFRouterBackend:
         self.base_url = base_url
         self.timeout_seconds = timeout_seconds
         self.max_retries = max_retries
+        self.json_mode = json_mode
+        self.reasoning_effort = reasoning_effort
         self._client = client or httpx.Client(timeout=timeout_seconds)
 
     def generate(self, request: GenerationRequest) -> GenerationResult:
@@ -83,7 +87,10 @@ class HFRouterBackend:
             "max_tokens": request.max_new_tokens,
         }
         if "generativelanguage.googleapis.com" in self.base_url:
-            payload["response_format"] = {"type": "json_object"}
+            if self.json_mode:
+                payload["response_format"] = {"type": "json_object"}
+            if self.reasoning_effort:
+                payload["reasoning_effort"] = self.reasoning_effort
         else:
             payload["seed"] = request.seed
         headers = {

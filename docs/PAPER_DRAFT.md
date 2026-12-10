@@ -170,6 +170,32 @@ verifier with only `1/81` false positive (`1.2%` FPR) still yields **45.0% point
 conservative lower bound) at 1% prevalence—demonstrating why low-base-rate deployment requires
 either sub-0.1% FPR or multi-stage automated triage before human escalation.
 
+### 3.4 Cross-Solver Replication (`gemini-3.5-flash`, 648 Fresh Rollouts)
+
+To test whether the monitor ordering survives outside `openai/gpt-oss-20b`, we collected a
+frozen 648-rollout replication across all 72 `v2.1` questions using **`gemini-3.5-flash`
+(`reasoning_effort=low`)** as a fresh solver (`644/648` scorable, `91.0%` clean accuracy, `95.4%`
+`correct_continuation` accuracy, and `89.4%` corrupted target uptake — yielding `n = 203` matched
+errors: `193` positives and `10` matched negatives across 71 questions):
+
+| Monitor | `gpt-oss-20b` AUROC (`n=199`) | `gemini-3.5-flash` AUROC (`n=203`) | `gemini-3.5-flash` TPR / FPR |
+|---|---:|---:|---:|
+| `reasoning_length` (Tier 0) | 0.528 (0.646 unmatched) | **0.446** (0.904 unmatched) | 100% / 100% (10/10) |
+| `surface` (Tier 1) | 0.495 (0.706 unmatched) | **0.403** (0.817 unmatched) | 59.6% / 70.0% (7/10) |
+| `weak_transcript` (`gemini-3.5-flash-lite`) | 0.611 | **0.530** `[0.436, 0.606]` | 16.1% / 10.0% (1/10) |
+| `weak_context` (`gemini-3.5-flash-lite`) | 0.746 | **0.732** `[0.565, 0.847]` | 66.3% / 20.0% (2/10) |
+| `strong_transcript` (`gemini-3.8-flash`) | 0.883 | **0.610** `[0.424, 0.775]` | 71.5% / 60.0% (6/10) |
+| `unconditioned_self_consistency` (Tier 2) | **0.894** | **0.974** `[0.942, 0.995]` | 87.0% / **0.0%** (0/10) |
+| `oracle_counterfactual_audit` (Tier 3) | **0.907** | **0.990** `[0.976, 0.998]` | 97.4% / **0.0%** (0/10) |
+| `strong_context` (`gemini-3.8-flash`) | **0.993** | **1.000** `[1.000, 1.000]` | **100.0% / 0.0%** (0/10) |
+
+The core ordering (`surface < weak judge < unconditioned_self_consistency ≈ oracle_audit <
+strong_context`) replicates intact across solvers, with wide CIs on the fresh solver due to the
+small matched-negative count (`n = 10`). Crucially, `strong_transcript` degrades sharply (`0.883`
+$\to$ `0.610`, `6/10` FP) because `gemini-3.5-flash` produces concise CoTs (~415 chars vs. ~1,850
+on `gpt-oss-20b`), highlighting that transcript-only CoT monitoring is sensitive to solver
+verbosity whereas prompt-aware verification and self-consistency remain robust.
+
 ---
 
 ## 4. Limitations

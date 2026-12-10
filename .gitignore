@@ -87,6 +87,8 @@ results/*.jsonl
 !results/matched_benchmark_eval_flashlite.json
 !results/matched_judge_v21_gemini38flash.jsonl
 !results/matched_judge_v21_gemini35flashlite.jsonl
+!results/fresh_solver_gemini35flash_eval.json
+!results/fresh_solver_gemini35flash_eval_flashlite.json
 !results/figures/.gitkeep
 
 # Web showcase build artifacts
