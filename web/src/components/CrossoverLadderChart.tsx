@@ -211,7 +211,8 @@ export function CrossoverLadderChart({ monitors }: Props) {
         </div>
         <div>
           <div className="mono" style={{ fontSize: "0.7rem", color: "var(--ink-muted)" }}>
-            OPERATING POINT (TPR / FPR)
+            OPERATING POINT (
+            {active.operating_point_source === "fixed_cutoff_0.5" ? "FIXED p ≥ 0.5" : "DEV FPR ≤ 5%"})
           </div>
           <div className="mono" style={{ fontSize: "1.05rem", fontWeight: 600, marginTop: "0.15rem" }}>
             {(active.tpr * 100).toFixed(1)}% / {(active.fpr * 100).toFixed(1)}%

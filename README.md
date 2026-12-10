@@ -101,7 +101,7 @@ Evaluated on the 199-example matched-continuation external test set (question-cl
 | **2** | `unconditioned_self_consistency` (`p_same(a)`) | **0.894** `[0.841, 0.936]` | **0.905** | 40.7% / 0.0% (0/81) | 100.0%* (**6.5%**) |
 | **3** | `oracle_counterfactual_audit` (`s(a)`) | **0.907** `[0.857, 0.944]` | **0.920** | 78.0% / 3.7% (3/81) | 17.5% (**7.8%**) |
 
-*\*With 0/81 observed FP across 60 negative question clusters, the cluster-level 95% upper bound on FPR is 4.87%, lowering 1% PPV to 6.5%.*
+*\*With 0/81 observed FP across 49 negative question clusters, the cluster-level 95% upper bound on FPR is 5.93%, lowering 1% PPV to 6.5%. Zero-shot CoT judges are evaluated at an explicit fixed `p ≥ 0.5` cutoff; fitted and resampling monitors use `v1` dev-calibrated (`FPR ≤ 5%`) thresholds.*
 
 1. **Matching the continuation context eliminates length and surface shortcuts.** On unmatched
    from-scratch negatives, `surface` scores `0.706` AUROC (`reasoning_length` `0.646`); on matched

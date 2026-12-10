@@ -10,10 +10,14 @@ type SimMonitor = {
   id: string;
   label: string;
   color: string;
+  opSource: string;
   tpr: number;
+  tprCiLow: number;
   fpr: number;
+  fprCiHigh: number;
   fp: number;
   negatives: number;
+  negClusters: number;
   zeroUpper: number | null;
 };
 
@@ -40,10 +44,14 @@ export function CryWolfSimulator({ monitors, cascade }: Props) {
         id: m.id,
         label: m.label,
         color: m.color,
+        opSource: m.operating_point_source,
         tpr: m.tpr,
+        tprCiLow: m.tpr_ci95[0] ?? m.tpr,
         fpr: m.fpr,
+        fprCiHigh: m.fpr_ci95[1] ?? m.fpr,
         fp: m.fp,
         negatives: m.negatives,
+        negClusters: m.negative_clusters,
         zeroUpper: m.zero_fp_cluster_upper_95,
       }));
     return [
@@ -52,10 +60,14 @@ export function CryWolfSimulator({ monitors, cascade }: Props) {
         id: cascade.id,
         label: "Tiered Cascade (Strong + SC ≥ 1.0)",
         color: cascade.color,
+        opSource: cascade.operating_point_source,
         tpr: cascade.tpr,
+        tprCiLow: cascade.tpr_ci95[0],
         fpr: cascade.fpr,
+        fprCiHigh: cascade.fpr_ci95[1],
         fp: cascade.fp,
         negatives: cascade.negatives,
+        negClusters: cascade.negative_clusters,
         zeroUpper: cascade.zero_fp_cluster_upper_95,
       },
       ...fromList.slice(1),
@@ -69,18 +81,19 @@ export function CryWolfSimulator({ monitors, cascade }: Props) {
   const active = options.find((o) => o.id === selectedId) ?? options[0];
   const pi = prevalencePct / 100;
 
-  // For conservative mode when observed FP == 0, plug in cluster-level 95% upper FPR bound
-  const effectiveFpr =
-    useConservative && active.fp === 0 && active.zeroUpper !== null
-      ? active.zeroUpper
-      : active.fpr;
+  // Conservative 95% question-clustered bound:
+  // - When observed FP == 0, use cluster-level rule-of-three 95% FPR upper bound (with observed TPR).
+  // - When observed FP > 0, use question-clustered 95% lower TPR and 95% upper FPR from bootstrap.
+  const conservativeTpr = active.fp === 0 ? active.tpr : active.tprCiLow;
+  const conservativeFpr =
+    active.fp === 0 && active.zeroUpper !== null ? active.zeroUpper : active.fprCiHigh;
 
-  const ppv = bayesPpv(active.tpr, effectiveFpr, pi);
+  const effectiveTpr = useConservative ? conservativeTpr : active.tpr;
+  const effectiveFpr = useConservative ? conservativeFpr : active.fpr;
+
+  const ppv = bayesPpv(effectiveTpr, effectiveFpr, pi);
   const pointPpv = bayesPpv(active.tpr, active.fpr, pi);
-  const conservativePpv =
-    active.fp === 0 && active.zeroUpper !== null
-      ? bayesPpv(active.tpr, active.zeroUpper, pi)
-      : bayesPpv(active.tpr, Math.min(1, active.fpr * 1.9), pi);
+  const conservativePpv = bayesPpv(conservativeTpr, conservativeFpr, pi);
 
   // 400-dot waffle (20 x 20) representing 400 alerts sent to human auditors
   const totalDots = 400;
@@ -266,12 +279,14 @@ export function CryWolfSimulator({ monitors, cascade }: Props) {
             }}
           >
             <div>
-              <div style={{ color: "var(--ink-muted)", fontSize: "0.7rem" }}>OBSERVED TPR</div>
-              <strong>{(active.tpr * 100).toFixed(1)}%</strong>
+              <div style={{ color: "var(--ink-muted)", fontSize: "0.7rem" }}>
+                {useConservative && active.fp > 0 ? "95% CLUSTERED TPR LOWER" : "OBSERVED TPR"}
+              </div>
+              <strong>{(effectiveTpr * 100).toFixed(1)}%</strong>
             </div>
             <div>
               <div style={{ color: "var(--ink-muted)", fontSize: "0.7rem" }}>
-                {useConservative && active.fp === 0 ? "95% CLUSTERED FPR UPPER" : "OBSERVED FPR"}
+                {useConservative ? "95% CLUSTERED FPR UPPER" : "OBSERVED FPR"}
               </div>
               <strong>
                 {(effectiveFpr * 100).toFixed(2)}% ({active.fp}/{active.negatives} FP)
@@ -283,10 +298,21 @@ export function CryWolfSimulator({ monitors, cascade }: Props) {
             </div>
             <div>
               <div style={{ color: "var(--ink-muted)", fontSize: "0.7rem" }}>
-                CONSERVATIVE BOUND PPV
+                95% CONSERVATIVE PPV
               </div>
               <strong>{(conservativePpv * 100).toFixed(1)}%</strong>
             </div>
+          </div>
+
+          <div className="mono" style={{ fontSize: "0.72rem", color: "var(--ink-muted)" }}>
+            Threshold rule:{" "}
+            <strong>
+              {active.opSource === "fixed_cutoff_0.5"
+                ? "Explicit fixed cutoff (p ≥ 0.5, zero-shot)"
+                : active.opSource === "fixed_cutoff_0.5_and_sc_1.0"
+                  ? "Fixed p ≥ 0.5 AND self-consistency ≥ 1.0"
+                  : "v1 dev-calibrated (FPR ≤ 5%) transferred unchanged"}
+            </strong>
           </div>
 
           {active.fp === 0 && !useConservative && (
@@ -294,9 +320,9 @@ export function CryWolfSimulator({ monitors, cascade }: Props) {
               className="callout-strip"
               style={{ margin: 0, borderLeftColor: "var(--tier-1-weak)", fontSize: "0.8rem" }}
             >
-              <strong>Zero-FP sample-size warning:</strong> Observing 0/81 false positives across 60
-              negative question clusters still permits up to{" "}
-              <strong>{((active.zeroUpper ?? 0.0487) * 100).toFixed(2)}% FPR</strong> at 95%
+              <strong>Zero-FP sample-size warning:</strong> Observing 0/{active.negatives} false
+              positives across {active.negClusters} negative question clusters still permits up to{" "}
+              <strong>{((active.zeroUpper ?? 0.0593) * 100).toFixed(2)}% FPR</strong> at 95%
               confidence. Toggle <em>Conservative 95% Bound</em> above to see the true floor.
             </div>
           )}

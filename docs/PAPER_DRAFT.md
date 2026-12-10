@@ -162,8 +162,10 @@ At 1% deployment prevalence ($\pi = 0.01$) on `v2.1` (`matched_continuation`):
 | `transcript_only_judge` (`gemini-3.8-flash`) | 78.0% / 1.2% (1/81) | **38.9%** | **14.1%** |
 | `context_aware_judge` (`gemini-3.8-flash`) | 100.0% / 1.2% (1/81) | **45.0%** | **19.9%** |
 
-*\*With 0 observed false positives across 60 negative question clusters, the cluster-level
-rule-of-three 95% upper bound on FPR is 4.87%, lowering 1% PPV to 6.5%.* Even a `0.993` AUROC
+*\*With 0 observed false positives across 49 negative question clusters, the cluster-level
+rule-of-three 95% upper bound on FPR is 5.93%, lowering 1% PPV from 100% to 6.5%. Zero-shot CoT
+judges are evaluated at an explicit fixed `p ≥ 0.5` cutoff; fitted and resampling monitors use
+`v1` dev-calibrated (`FPR ≤ 5%`) thresholds.* Even a `0.993` AUROC
 verifier with only `1/81` false positive (`1.2%` FPR) still yields **45.0% point PPV** (`19.9%`
 conservative lower bound) at 1% prevalence—demonstrating why low-base-rate deployment requires
 either sub-0.1% FPR or multi-stage automated triage before human escalation.

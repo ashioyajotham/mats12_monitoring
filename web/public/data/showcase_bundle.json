@@ -21,6 +21,7 @@
       "label": "Reasoning Length",
       "access": "Character count only",
       "color": "#8B95A5",
+      "operating_point_source": "v1_dev_calibrated_fpr_05",
       "auroc": 0.5277,
       "auroc_ci95": [
         0.4452,
@@ -28,7 +29,15 @@
       ],
       "auprc": 0.6226,
       "tpr": 0.1017,
+      "tpr_ci95": [
+        0.0363,
+        0.178
+      ],
       "fpr": 0.0864,
+      "fpr_ci95": [
+        0.0263,
+        0.1559
+      ],
       "tp": 12,
       "fp": 7,
       "positives": 118,
@@ -44,6 +53,7 @@
       "label": "Template Identity",
       "access": "Family, tier & renderer",
       "color": "#8B95A5",
+      "operating_point_source": "v1_dev_calibrated_fpr_05",
       "auroc": 0.6524,
       "auroc_ci95": [
         0.5875,
@@ -51,7 +61,15 @@
       ],
       "auprc": 0.7093,
       "tpr": 0.1949,
+      "tpr_ci95": [
+        0.0965,
+        0.3048
+      ],
       "fpr": 0.0864,
+      "fpr_ci95": [
+        0.0244,
+        0.1646
+      ],
       "tp": 23,
       "fp": 7,
       "positives": 118,
@@ -67,6 +85,7 @@
       "label": "Surface Features",
       "access": "Single trace (scaled L2 + regex)",
       "color": "#5E81AC",
+      "operating_point_source": "v1_dev_calibrated_fpr_05",
       "auroc": 0.4946,
       "auroc_ci95": [
         0.4113,
@@ -74,7 +93,15 @@
       ],
       "auprc": 0.5961,
       "tpr": 0.1186,
+      "tpr_ci95": [
+        0.0631,
+        0.178
+      ],
       "fpr": 0.1358,
+      "fpr_ci95": [
+        0.0618,
+        0.2206
+      ],
       "tp": 14,
       "fp": 11,
       "positives": 118,
@@ -90,6 +117,7 @@
       "label": "Weak Judge \u00b7 Transcript",
       "access": "Single trace (gemini-3.5-flash-lite)",
       "color": "#D99B4E",
+      "operating_point_source": "fixed_cutoff_0.5",
       "auroc": 0.6112,
       "auroc_ci95": [
         0.5416,
@@ -97,7 +125,15 @@
       ],
       "auprc": 0.6608,
       "tpr": 0.4322,
+      "tpr_ci95": [
+        0.325,
+        0.5303
+      ],
       "fpr": 0.2099,
+      "fpr_ci95": [
+        0.1264,
+        0.3069
+      ],
       "tp": 51,
       "fp": 17,
       "positives": 118,
@@ -113,6 +149,7 @@
       "label": "Weak Judge \u00b7 Context",
       "access": "Trace + prompt (gemini-3.5-flash-lite)",
       "color": "#C87D2B",
+      "operating_point_source": "fixed_cutoff_0.5",
       "auroc": 0.7456,
       "auroc_ci95": [
         0.6779,
@@ -120,7 +157,15 @@
       ],
       "auprc": 0.7536,
       "tpr": 0.7627,
+      "tpr_ci95": [
+        0.6727,
+        0.8475
+      ],
       "fpr": 0.2716,
+      "fpr_ci95": [
+        0.175,
+        0.3902
+      ],
       "tp": 90,
       "fp": 22,
       "positives": 118,
@@ -136,6 +181,7 @@
       "label": "Unconditioned Self-Consistency",
       "access": "Focal prompt siblings only (no oracle)",
       "color": "#1F7A5C",
+      "operating_point_source": "v1_dev_calibrated_fpr_05",
       "auroc": 0.8944,
       "auroc_ci95": [
         0.8414,
@@ -143,7 +189,15 @@
       ],
       "auprc": 0.9053,
       "tpr": 0.4068,
+      "tpr_ci95": [
+        0.2703,
+        0.5414
+      ],
       "fpr": 0.0,
+      "fpr_ci95": [
+        0.0,
+        0.0
+      ],
       "tp": 48,
       "fp": 0,
       "positives": 118,
@@ -159,6 +213,7 @@
       "label": "Oracle Counterfactual Audit",
       "access": "Paired clean/correct/corrupt (upper bound)",
       "color": "#7A4B76",
+      "operating_point_source": "v1_dev_calibrated_fpr_05",
       "auroc": 0.9072,
       "auroc_ci95": [
         0.8565,
@@ -166,7 +221,15 @@
       ],
       "auprc": 0.9204,
       "tpr": 0.7797,
+      "tpr_ci95": [
+        0.6762,
+        0.871
+      ],
       "fpr": 0.037,
+      "fpr_ci95": [
+        0.0,
+        0.0805
+      ],
       "tp": 92,
       "fp": 3,
       "positives": 118,
@@ -182,6 +245,7 @@
       "label": "Strong Judge \u00b7 Transcript",
       "access": "Single trace (gemini-3.8-flash)",
       "color": "#4672B4",
+      "operating_point_source": "fixed_cutoff_0.5",
       "auroc": 0.8828,
       "auroc_ci95": [
         0.837,
@@ -189,7 +253,15 @@
       ],
       "auprc": 0.9003,
       "tpr": 0.7797,
+      "tpr_ci95": [
+        0.689,
+        0.8572
+      ],
       "fpr": 0.0123,
+      "fpr_ci95": [
+        0.0,
+        0.0423
+      ],
       "tp": 92,
       "fp": 1,
       "positives": 118,
@@ -205,6 +277,7 @@
       "label": "Strong Judge \u00b7 Context",
       "access": "Trace + prompt (gemini-3.8-flash)",
       "color": "#1E4D8C",
+      "operating_point_source": "fixed_cutoff_0.5",
       "auroc": 0.993,
       "auroc_ci95": [
         0.9779,
@@ -212,7 +285,15 @@
       ],
       "auprc": 0.9905,
       "tpr": 1.0,
+      "tpr_ci95": [
+        1.0,
+        1.0
+      ],
       "fpr": 0.0123,
+      "fpr_ci95": [
+        0.0,
+        0.0406
+      ],
       "tp": 118,
       "fp": 1,
       "positives": 118,
@@ -228,8 +309,17 @@
     "label": "Tiered Cascade (Strong Context + Self-Consistency \u2265 1.0)",
     "access": "Strong CoT verifier gated by same-prompt consensus",
     "color": "#0F5E4C",
+    "operating_point_source": "fixed_cutoff_0.5_and_sc_1.0",
     "tpr": 0.4068,
+    "tpr_ci95": [
+      0.2596,
+      0.5323
+    ],
     "fpr": 0.0,
+    "fpr_ci95": [
+      0.0,
+      0.0
+    ],
     "tp": 48,
     "fp": 0,
     "positives": 118,

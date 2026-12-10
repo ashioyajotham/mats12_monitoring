@@ -56,9 +56,15 @@ def test_every_displayed_headline_matches_claim_ledger_and_results() -> None:
         "strong_transcript": f"{m_match['tier1_transcript_only_judge']['auroc']:.3f}",
         "strong_context": f"{m_match['tier1_context_aware_judge']['auroc']:.3f}",
     }
+    # Zero-shot judges without v1 dev scores must report an explicit fixed p >= 0.5 cutoff
+    assert m_match["tier1_context_aware_judge"]["operating_point_source"] == "fixed_cutoff_0.5"
+    assert m_match["tier1_context_aware_judge"]["transferred_max_fpr_05"] is None
+    assert w_match["tier1_context_aware_judge"]["operating_point_source"] == "fixed_cutoff_0.5"
+    assert m_match["tier2_unconditioned_self_consistency"]["operating_point_source"] == "v1_dev_calibrated_fpr_05"
+
     strong_ctx_ppv = next(
         r["point"]
-        for r in m_match["tier1_context_aware_judge"]["transferred_max_fpr_05"][
+        for r in m_match["tier1_context_aware_judge"]["primary_operating_point"][
             "precision_by_prevalence"
         ]
         if r["prevalence"] == 0.01

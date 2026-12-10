@@ -4,11 +4,14 @@ export interface MonitorSummary {
   label: string;
   access: string;
   color: string;
+  operating_point_source: string;
   auroc: number;
   auroc_ci95: [number, number];
   auprc: number;
   tpr: number;
+  tpr_ci95: [number | null, number | null];
   fpr: number;
+  fpr_ci95: [number | null, number | null];
   tp: number;
   fp: number;
   positives: number;
@@ -24,8 +27,11 @@ export interface TieredCascade {
   label: string;
   access: string;
   color: string;
+  operating_point_source: string;
   tpr: number;
+  tpr_ci95: [number, number];
   fpr: number;
+  fpr_ci95: [number, number];
   tp: number;
   fp: number;
   positives: number;

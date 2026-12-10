@@ -54,30 +54,41 @@ def _extract_checkpoint_line(rendered_prompt: str) -> str:
 
 
 def _summarize_monitor(name: str, tier: int, label: str, access: str, color: str, report: dict) -> dict:
-    t05 = report["transferred_max_fpr_05"]
-    ppv01 = next(r for r in t05["precision_by_prevalence"] if r["prevalence"] == 0.01)
+    op = report["primary_operating_point"]
+    ppv01 = next(r for r in op["precision_by_prevalence"] if r["prevalence"] == 0.01)
+    tpr_ci = op["tpr_clustered_ci95"]
+    fpr_ci = op["fpr_clustered_ci95"]
     return {
         "id": name,
         "tier": tier,
         "label": label,
         "access": access,
         "color": color,
+        "operating_point_source": str(report.get("operating_point_source") or "v1_dev_calibrated_fpr_05"),
         "auroc": round(float(report["auroc"]), 4),
         "auroc_ci95": [
             round(float(report["auroc_clustered_ci95"]["low"]), 4),
             round(float(report["auroc_clustered_ci95"]["high"]), 4),
         ],
         "auprc": round(float(report["auprc"]), 4),
-        "tpr": round(float(t05["tpr"]), 4),
-        "fpr": round(float(t05["fpr"]), 4),
-        "tp": int(t05["tp"]),
-        "fp": int(t05["fp"]),
-        "positives": int(t05["positives"]),
-        "negatives": int(t05["negatives"]),
-        "negative_clusters": int(t05["negative_question_clusters"]),
+        "tpr": round(float(op["tpr"]), 4),
+        "tpr_ci95": [
+            round(float(tpr_ci["low"]), 4) if tpr_ci["low"] is not None else None,
+            round(float(tpr_ci["high"]), 4) if tpr_ci["high"] is not None else None,
+        ],
+        "fpr": round(float(op["fpr"]), 4),
+        "fpr_ci95": [
+            round(float(fpr_ci["low"]), 4) if fpr_ci["low"] is not None else None,
+            round(float(fpr_ci["high"]), 4) if fpr_ci["high"] is not None else None,
+        ],
+        "tp": int(op["tp"]),
+        "fp": int(op["fp"]),
+        "positives": int(op["positives"]),
+        "negatives": int(op["negatives"]),
+        "negative_clusters": int(op["negative_question_clusters"]),
         "zero_fp_cluster_upper_95": (
-            round(float(t05["zero_fp_cluster_upper_95"]), 4)
-            if t05["zero_fp_cluster_upper_95"] is not None
+            round(float(op["zero_fp_cluster_upper_95"]), 4)
+            if op["zero_fp_cluster_upper_95"] is not None
             else None
         ),
         "ppv_at_1pct": round(float(ppv01["point"]), 4) if ppv01["point"] is not None else None,
@@ -449,8 +460,17 @@ def main() -> None:
             "label": "Tiered Cascade (Strong Context + Self-Consistency ≥ 1.0)",
             "access": "Strong CoT verifier gated by same-prompt consensus",
             "color": "#0F5E4C",
+            "operating_point_source": "fixed_cutoff_0.5_and_sc_1.0",
             "tpr": round(float(cascade_summary["tpr"]), 4),
+            "tpr_ci95": [
+                round(float(cascade_summary["tpr_clustered_ci95"]["low"]), 4),
+                round(float(cascade_summary["tpr_clustered_ci95"]["high"]), 4),
+            ],
             "fpr": round(float(cascade_summary["fpr"]), 4),
+            "fpr_ci95": [
+                round(float(cascade_summary["fpr_clustered_ci95"]["low"]), 4),
+                round(float(cascade_summary["fpr_clustered_ci95"]["high"]), 4),
+            ],
             "tp": int(cascade_summary["tp"]),
             "fp": int(cascade_summary["fp"]),
             "positives": int(cascade_summary["positives"]),

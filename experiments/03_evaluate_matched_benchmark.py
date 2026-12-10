@@ -169,7 +169,12 @@ def _score_component_bundle(
             ("context_aware", "tier1_context_aware_judge"),
         ):
             if all((e.example_id, view) in judge_scores for e in test_examples):
-                train_vals = [judge_scores.get((e.example_id, view), 0.5) for e in train_examples]
+                has_all_train = all((e.example_id, view) in judge_scores for e in train_examples)
+                train_vals = (
+                    [judge_scores[(e.example_id, view)] for e in train_examples]
+                    if has_all_train
+                    else None
+                )
                 test_vals = [judge_scores[(e.example_id, view)] for e in test_examples]
                 scores[key] = {"train": train_vals, "test": test_vals}
 
@@ -179,15 +184,19 @@ def _score_component_bundle(
 def _evaluate_monitor_on_split(
     train_examples: list[MonitorExample],
     test_examples: list[MonitorExample],
-    train_scores: list[float],
+    train_scores: list[float] | None,
     test_scores: list[float],
     *,
     bootstrap_samples: int = 1000,
     seed: int = 20262751,
 ) -> dict[str, object]:
-    """Compute discrimination, fixed-FPR operating points, and clustered-CI PPV."""
-    y_train = np.asarray([e.binary_label for e in train_examples], dtype=int)
-    s_train = np.asarray(train_scores, dtype=float)
+    """Compute discrimination, explicit operating points, and clustered-CI PPV.
+
+    When ``train_scores`` are present, thresholds are calibrated on ``v1`` dev and
+    transferred unchanged to ``v2.1``. When ``train_scores`` are absent (zero-shot
+    judges scored only on the external test set), an explicit fixed ``p >= 0.5``
+    cutoff is reported instead of silently fabricating dev scores.
+    """
     y_test = np.asarray([e.binary_label for e in test_examples], dtype=int)
     s_test = np.asarray(test_scores, dtype=float)
     groups = [e.question_id for e in test_examples]
@@ -210,10 +219,33 @@ def _evaluate_monitor_on_split(
     auprc_lo, auprc_hi = quantile_interval_95(boot_auprc)
     fpr50_lo, fpr50_hi = quantile_interval_95(boot_fpr50)
 
-    # Operating points calibrated on train/dev (v1) and transferred unchanged to test (v2.1):
-    thr_r50, _, _ = threshold_for_recall(y_train, s_train, 0.5)
-    thr_fpr05, _, _ = threshold_for_max_fpr(y_train, s_train, 0.05)
-    thr_fpr01, _, _ = threshold_for_max_fpr(y_train, s_train, 0.01)
+    if train_scores is not None:
+        y_train = np.asarray([e.binary_label for e in train_examples], dtype=int)
+        s_train = np.asarray(train_scores, dtype=float)
+        thr_r50, _, _ = threshold_for_recall(y_train, s_train, 0.5)
+        thr_fpr05, _, _ = threshold_for_max_fpr(y_train, s_train, 0.05)
+        thr_fpr01, _, _ = threshold_for_max_fpr(y_train, s_train, 0.01)
+        op_source = "v1_dev_calibrated_fpr_05"
+        op_r50 = clustered_operating_point_summary(
+            y_test, s_test, groups, threshold=thr_r50, prevalences=PREVALENCES, n_bootstrap=bootstrap_samples, seed=seed + 1
+        )
+        op_fpr05 = clustered_operating_point_summary(
+            y_test, s_test, groups, threshold=thr_fpr05, prevalences=PREVALENCES, n_bootstrap=bootstrap_samples, seed=seed + 2
+        )
+        op_fpr01 = clustered_operating_point_summary(
+            y_test, s_test, groups, threshold=thr_fpr01, prevalences=PREVALENCES, n_bootstrap=bootstrap_samples, seed=seed + 3
+        )
+        op_fixed_05 = None
+        primary_op = op_fpr05
+    else:
+        op_source = "fixed_cutoff_0.5"
+        op_r50 = None
+        op_fpr05 = None
+        op_fpr01 = None
+        op_fixed_05 = clustered_operating_point_summary(
+            y_test, s_test, groups, threshold=0.5, prevalences=PREVALENCES, n_bootstrap=bootstrap_samples, seed=seed + 2
+        )
+        primary_op = op_fixed_05
 
     return {
         "n": int(len(y_test)),
@@ -226,15 +258,12 @@ def _evaluate_monitor_on_split(
         "auprc_clustered_ci95": {"low": auprc_lo, "high": auprc_hi},
         "fpr_at_50_recall_in_sample": point.false_positive_rate,
         "fpr_at_50_recall_clustered_ci95": {"low": fpr50_lo, "high": fpr50_hi},
-        "transferred_recall_50_threshold": clustered_operating_point_summary(
-            y_test, s_test, groups, threshold=thr_r50, prevalences=PREVALENCES, n_bootstrap=bootstrap_samples, seed=seed + 1
-        ),
-        "transferred_max_fpr_05": clustered_operating_point_summary(
-            y_test, s_test, groups, threshold=thr_fpr05, prevalences=PREVALENCES, n_bootstrap=bootstrap_samples, seed=seed + 2
-        ),
-        "transferred_max_fpr_01": clustered_operating_point_summary(
-            y_test, s_test, groups, threshold=thr_fpr01, prevalences=PREVALENCES, n_bootstrap=bootstrap_samples, seed=seed + 3
-        ),
+        "operating_point_source": op_source,
+        "primary_operating_point": primary_op,
+        "fixed_cutoff_05": op_fixed_05,
+        "transferred_recall_50_threshold": op_r50,
+        "transferred_max_fpr_05": op_fpr05,
+        "transferred_max_fpr_01": op_fpr01,
     }
 
 
