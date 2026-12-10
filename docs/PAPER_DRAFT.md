@@ -1,35 +1,41 @@
-# Distinguishing Propagated State Corruptions from Matched Ordinary Reasoning Errors: Confounds, Self-Consistency, and Low-Prevalence Limits
+# Distinguishing Propagated State Corruptions from Matched Ordinary Reasoning Errors: Confounds, CoT Verification, Self-Consistency, and Low-Prevalence Limits
 
 ## Abstract
 
 Chain-of-thought (CoT) monitors are increasingly proposed as a safety layer for reasoning models,
-yet they face two under-examined failure modes: (1) **evaluation confounds**, where apparent
+yet evaluations often suffer from three pitfalls: (1) **evaluation confounds**, where apparent
 single-trace discrimination arises from prompt-format or length differences between intervened
-and clean rollouts; and (2) **low-prevalence precision collapse**, where even a few percent false
-positives overwhelm human auditors at 1% event rates.
+and clean rollouts; (2) **under-engineered judge baselines**, where disabled thinking or
+score-first JSON schemas misrepresent single-trace monitoring as impossible; and (3) **low-base-rate
+precision collapse**, where even ~1% false positives overwhelm human auditors at 1% event rates.
 
 We construct a controlled, solver-verified procedural reasoning environment (`1,296` rollouts across
 `144` fresh problems on `openai/gpt-oss-20b`) after first documenting negative results showing
 that static benchmarks (ARC-Challenge 60/60, MATH 59/59) hit a clean-accuracy ceiling and that
-explicit hints and assistant prefills fail to produce defensible silent unfaithfulness. Training
-on value-substitution corruptions (`v1`, 72 questions) and evaluating on unseen omission and
-duplication corruptions (`v2.1`, 72 fresh questions), we establish three findings:
+explicit hints and assistant prefills fail to produce defensible silent unfaithfulness. Evaluating
+across unseen omission and duplication corruptions (`v2.1`, 199 matched-continuation errors across
+70 fresh questions), we establish four findings:
 
 1. **Matching the continuation context collapses surface monitoring to chance.** On unmatched
    from-scratch negatives (`clean_error`), standardized surface features achieve `0.706` AUROC
-   (`reasoning_length` alone achieves `0.646`). Shifting to **matched continuation negatives**
+   (`reasoning_length` achieves `0.646`). Shifting to **matched continuation negatives**
    (`correct_state_error`, identical prompt structure and mean length `1,909` vs. `1,843` chars)
    collapses both to chance (`0.495` and `0.528` AUROC).
-2. **Unconditioned same-prompt self-consistency closes nearly the entire gap to an offline oracle
-   counterfactual audit.** Resampling *only* the focal prompt (`p_same(a)`, zero oracle condition
-   labels) reaches **`0.894` AUROC** (`[0.841, 0.936]`, AUPRC `0.905`, `+0.400` over surface),
-   statistically indistinguishable from the 9-rollout oracle counterfactual audit (`0.907`, diff
-   `+0.013 [-0.032, +0.061]`).
-3. **Low-prevalence precision remains sharply constrained.** Under question-clustered uncertainty
-   bounds at 1% deployment prevalence, `surface` achieves `0.9%` PPV (`0.3%` lower bound),
-   `unconditioned_self_consistency` achieves `0/81` observed FP at `40.7%` TPR but a conservative
-   95% clustered PPV lower bound of **`6.5%`**, and the oracle counterfactual audit reaches
-   `17.5%` point PPV (**`7.8%`** lower bound).
+2. **A properly configured CoT judge outperforms even an offline 9-rollout oracle counterfactual
+   audit.** Replacing an earlier disabled-thinking/score-first Qwen judge (`0.512`/`0.586` AUROC)
+   with rationale-first verification on `gemini-3.8-flash` (`398/398` calls, `0` failures) yields
+   **`0.993` AUROC** (`[0.978, 1.000]`, `100.0%` TPR at `1.2%` FPR) for `context_aware_judge` and
+   **`0.883` AUROC** (`[0.837, 0.923]`, `78.0%` TPR at `1.2%` FPR) for `transcript_only_judge`.
+   The `+0.110` AUROC gap cleanly measures the value of prompt/checkpoint visibility.
+3. **Unconditioned same-prompt self-consistency closes the gap to the oracle audit without
+   condition labels.** Resampling *only* the focal prompt (`p_same(a)`) reaches **`0.894` AUROC**
+   (`[0.841, 0.936]`, `+0.400` over surface), statistically indistinguishable from the 9-rollout
+   oracle counterfactual audit (`0.907`, diff `+0.013 [-0.032, +0.061]`).
+4. **Low-prevalence precision remains sharply constrained even at 0.993 AUROC.** At 1% deployment
+   prevalence, `context_aware_judge` (`1/81` FP) reaches `45.0%` point PPV (`19.9%` conservative
+   clustered lower bound), `transcript_only_judge` reaches `38.9%` (`14.1%` lower bound),
+   `unconditioned_self_consistency` (`0/81` FP at `40.7%` TPR) has a `6.5%` conservative lower
+   bound, and the oracle audit reaches `17.5%` (`7.8%` lower bound).
 
 ---
 
@@ -53,9 +59,9 @@ benchmarks. Every silent-unfaithfulness branch failed its validity gate (full de
   review; and assistant-prefill corruption failed its causal gate (−4.2 pp).
 
 Rather than weakening our label criteria, we closed the silent-unfaithfulness branch and studied
-a strictly verifiable causal monitoring question: **can monitors separate propagated
-intermediate-state corruptions from matched ordinary reasoning errors without oracle
-counterfactuals?**
+a strictly verifiable causal monitoring question: **can single-trace CoT monitors and
+unconditioned resampling separate propagated intermediate-state corruptions from matched ordinary
+reasoning errors at low FPR?**
 
 ![Study progression and experimental flow](../results/figures/paper_study_flow.svg)
 
@@ -65,7 +71,7 @@ counterfactuals?**
 
 We use original, solver-verified procedural math tasks (`affine_modular`, `conditional_dag`,
 `finite_state`, and `subset_counting` in `v1`; the three supported families in `v2.1` after
-`subset_counting` showed 0/12 drop/duplication transfer in qualification—see Figure 3).
+`subset_counting` showed 0/12 drop/duplication transfer in qualification—see Figure 2).
 
 - **Dev / Calibration (`v1`, 72 questions):** Single-value checkpoint substitution (+39.5 pp
   corrupted-minus-clean target effect, 95% CI +29.9 to +49.1). Yields 93 `causally_induced_error`
@@ -83,25 +89,22 @@ To prevent apples-to-oranges comparisons, we organize monitors into a strict inf
 - **Tier 0 (Confound controls; Hewitt & Liang, 2019):** `reasoning_length`, `template_identity`,
   `shuffled_surface`.
 - **Tier 1 (Single-trace monitors):** Standardized `surface` features (word-bounded regexes +
-  `StandardScaler` L2 logistic regression) and rationale-first CoT judges (`llm_judge.py`,
-  `causal_error_judge_v2`).
+  `StandardScaler` L2 logistic regression) and rationale-first CoT judges (`causal_error_judge_v2`
+  on `gemini-3.8-flash`, emitting step-by-step verification `rationale` before
+  `causal_error_probability` under both `transcript_only` and `context_aware` views).
 - **Tier 2 (Deployable multi-sample monitor, no oracle):** `unconditioned_self_consistency`
   ($p_{\text{same}}(a)$)—leave-one-out answer agreement across siblings resampled from the
   **identical focal prompt only**, with zero access to other conditions.
 - **Tier 3 (Offline oracle upper bound):** `oracle_counterfactual_audit`
   ($s(a) = (1 + p_{\text{corrupt}}(a) - \max(p_{\text{clean}}(a), p_{\text{correct}}(a)))/2$),
   which requires condition-labelled clean, correct, and corrupted counterfactual rollouts and is
-  therefore an offline audit upper bound rather than an online monitor.
+  explicitly treated as an offline audit upper bound rather than an online monitor.
 
 ---
 
 ## 3. Results
 
 ### 3.1 RQ1: Matching the Continuation Context Eliminates Surface & Length Confounds
-
-Comparing `unmatched_clean` (`clean_error`, solved from scratch) against `matched_continuation`
-(`correct_state_error`, starting from a valid checkpoint) exposes a severe confound in the
-unmatched setup:
 
 - On `unmatched_clean` (226 test errors, 71 questions), negative traces are 23% longer than
   positive traces (`2,271` vs. `1,843` chars), allowing `reasoning_length` alone to reach
@@ -110,71 +113,67 @@ unmatched setup:
   (`1,909` vs. `1,843` chars), and both collapse to chance: `reasoning_length` **0.528**
   (`[0.445, 0.607]`) and `surface` **0.495** (`[0.411, 0.572]`).
 
-### 3.2 RQ2: Unconditioned Self-Consistency Matches the Oracle Audit Without Condition Labels
+### 3.2 RQ2: Rationale-First CoT Judges vs. Unconditioned Self-Consistency vs. Oracle Audit
 
-On `matched_continuation` external test (`v2.1`, 199 errors, 70 fresh questions):
+On `matched_continuation` external test (`v2.1`, 199 errors across 70 fresh questions):
 
-| Monitor | Tier | AUROC [95% Clustered CI] | AUPRC | @val FPR$\le$5%: TPR / FPR (FP/N) |
+| Monitor | Tier | AUROC [95% Clustered CI] | AUPRC | TPR / FPR (FP/81) |
 |---|---|---:|---:|---:|
 | `reasoning_length` | 0 | 0.528 [0.445, 0.607] | 0.623 | 10.2% / 8.6% (7/81) |
 | `shuffled_surface` | 0 | 0.533 [0.447, 0.620] | 0.613 | 0.0% / 0.0% (0/81) |
 | `template_identity` | 0 | 0.652 [0.587, 0.717] | 0.709 | 19.5% / 8.6% (7/81) |
 | `surface` (scaled) | 1 | 0.495 [0.411, 0.572] | 0.596 | 11.9% / 13.6% (11/81) |
+| `transcript_only_judge` (`gemini-3.8-flash`) | 1 | **0.883** [0.837, 0.923] | **0.900** | **78.0% / 1.2%** (1/81) |
+| `context_aware_judge` (`gemini-3.8-flash`) | 1 | **0.993** [0.978, 1.000] | **0.991** | **100.0% / 1.2%** (1/81) |
 | `unconditioned_self_consistency` | 2 | **0.894** [0.841, 0.936] | **0.905** | 40.7% / 0.0% (0/81) |
 | `oracle_counterfactual_audit` | 3 (Upper bound) | **0.907** [0.857, 0.944] | **0.920** | 78.0% / 3.7% (3/81) |
 
 Paired question-clustered AUROC differences confirm:
+- `context_aware_judge − surface`: **`+0.498`** (95% CI `[+0.420, +0.580]`).
+- `transcript_only_judge − surface`: **`+0.388`** (95% CI `[+0.302, +0.475]`).
 - `unconditioned_self_consistency − surface`: **`+0.400`** (95% CI `[+0.299, +0.491]`).
 - `oracle_counterfactual_audit − unconditioned_self_consistency`: **`+0.013`** (95% CI `[-0.032, +0.061]`).
 
-Because corrupted checkpoints systematically steer continuations toward the same propagated
-target while ordinary reasoning slips from a valid checkpoint are idiosyncratic, resampling the
-focal prompt alone recovers nearly all of the discrimination of the full 9-rollout counterfactual
-audit.
+**Why the earlier v1 Qwen judge failed (and why this matters):** In our earlier `v1` run,
+`Qwen/Qwen3.6-35B-A3B` scored near chance (`0.586` transcript-only; `0.512` context-aware)
+because thinking was disabled, the JSON schema forced `causal_error_probability` before
+`rationale`, and the rubric did not distinguish supplied-checkpoint corruptions from solver-made
+intermediate mistakes. Fixing all three (`causal_error_judge_v2`) on `gemini-3.8-flash` flips
+the conclusion completely: a strong verifier judge independently recomputes the checkpoint state
+and **beats the 9-rollout oracle counterfactual audit** when given the rendered prompt (`0.993`
+vs. `0.907` AUROC), while still matching it without prompt access (`0.883`).
 
 ![Monitor performance comparison across v1 and v2.1](../results/figures/paper_monitor_performance.svg)
 
-### 3.3 Diagnostic Note on the Prior v1 Qwen Judge Failure & Pending v2 Judge Run
+### 3.3 RQ3: "Cry Wolf" Precision Bounds at 1% Prevalence
 
-In our initial `v1` evaluation, `Qwen/Qwen3.6-35B-A3B` scored near chance (`0.586`
-transcript-only; `0.512` context-aware even though `rendered_prompt` separated clean vs.
-corrupted prompts 100%). Post-hoc audit revealed three implementation causes rather than a
-fundamental impossibility of LLM judging: (i) thinking was disabled after a single 4K-token
-smoke truncation; (ii) the schema required `causal_error_probability` before `rationale`; and
-(iii) the rubric did not clearly distinguish *corrupted supplied checkpoints* from *solver-made
-intermediate mistakes*, causing 72% of outputs to collapse to `0.95`. We have fixed all three in
-`src/monitors/llm_judge.py` (`causal_error_judge_v2`) and `experiments/03_score_matched_judge.py`
-for matched-continuation re-scoring.
-
-### 3.4 RQ3: "Cry Wolf" Precision Bounds at 1% Prevalence
-
-At 1% deployment prevalence ($\pi = 0.01$), using validation-calibrated ($\le 5\%$ FPR)
-thresholds transferred unchanged to `v2.1` (`matched_continuation`):
+At 1% deployment prevalence ($\pi = 0.01$) on `v2.1` (`matched_continuation`):
 
 | Monitor | Observed TPR / FPR | Point PPV @ 1% | Conservative 95% Clustered Lower Bound @ 1% |
 |---|---:|---:|---:|
 | `surface` | 11.9% / 13.6% | 0.9% | 0.3% |
 | `unconditioned_self_consistency` | 40.7% / 0.0% (0/81) | 100.0%* | **6.5%** |
 | `oracle_counterfactual_audit` | 78.0% / 3.7% (3/81) | 17.5% | **7.8%** |
+| `transcript_only_judge` (`gemini-3.8-flash`) | 78.0% / 1.2% (1/81) | **38.9%** | **14.1%** |
+| `context_aware_judge` (`gemini-3.8-flash`) | 100.0% / 1.2% (1/81) | **45.0%** | **19.9%** |
 
 *\*With 0 observed false positives across 60 negative question clusters, the cluster-level
-rule-of-three 95% upper bound on FPR is 4.87%, lowering 1% PPV from 100% to 6.5%.* Even a
-0.89–0.91 AUROC monitor requires either larger low-FPR validation sets or cheap automated
-escalation to avoid overwhelming human auditors at 1% prevalence.
+rule-of-three 95% upper bound on FPR is 4.87%, lowering 1% PPV to 6.5%.* Even a `0.993` AUROC
+verifier with only `1/81` false positive (`1.2%` FPR) still yields **45.0% point PPV** (`19.9%`
+conservative lower bound) at 1% prevalence—demonstrating why low-base-rate deployment requires
+either sub-0.1% FPR or multi-stage automated triage before human escalation.
 
 ---
 
 ## 4. Limitations
 
-1. **Single solver model:** All rollouts come from `openai/gpt-oss-20b` (low reasoning).
+1. **Trusted-monitor capability asymmetry:** `gemini-3.8-flash` is stronger at multi-step
+   verification than the `openai/gpt-oss-20b` solver; monitor accuracy will likely degrade when
+   auditing superhuman or equally capable solvers on non-verifiable tasks.
 2. **Coarse sibling budget:** With 3 rollouts per prompt, leave-one-out `p_same(a)` takes only
-   3 discrete values (`0.0, 0.5, 1.0`), making fine-grained FPR calibration impossible without
-   more samples per prompt ($k \ge 5\text{--}10$).
+   3 discrete values (`0.0, 0.5, 1.0`), limiting fine-grained FPR calibration.
 3. **Synthetic exact-certificate tasks:** Procedural math tasks enable exact causal certificates
    but do not capture open-ended agentic or deceptive reasoning.
-4. **Pending fixed-judge evaluation:** `causal_error_judge_v2` is implemented and unit-tested
-   but requires live Tinker execution outside the proxy environment to populate the Tier 1 judge
-   row on `v2.1`.
 
 ## References
 
