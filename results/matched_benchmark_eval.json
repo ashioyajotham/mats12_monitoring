@@ -1,0 +1,2437 @@
+{
+  "benchmarks": {
+    "matched_continuation": {
+      "external_test_counts": {
+        "mean_reasoning_chars_negative": 1909.2962962962963,
+        "mean_reasoning_chars_positive": 1842.7627118644068,
+        "n": 199,
+        "negatives": 81,
+        "positives": 118,
+        "questions": 70
+      },
+      "monitors": {
+        "tier0_reasoning_length": {
+          "auprc": 0.6226112271486577,
+          "auprc_clustered_ci95": {
+            "high": 0.7186137931962119,
+            "low": 0.537940550223306
+          },
+          "auroc": 0.5276731533793682,
+          "auroc_clustered_ci95": {
+            "high": 0.6071199633699632,
+            "low": 0.4452058557027976
+          },
+          "fpr_at_50_recall_clustered_ci95": {
+            "high": 0.6363636363636364,
+            "low": 0.29864117364117365
+          },
+          "fpr_at_50_recall_in_sample": 0.48148148148148145,
+          "n": 199,
+          "negatives": 81,
+          "positives": 118,
+          "questions": 70,
+          "transferred_max_fpr_01": {
+            "fp": 1,
+            "fpr": 0.012345679012345678,
+            "fpr_clustered_ci95": {
+              "high": 0.043010752688172046,
+              "low": 0.0
+            },
+            "negative_question_clusters": 49,
+            "negatives": 81,
+            "positives": 118,
+            "precision_by_prevalence": [
+              {
+                "clustered_ci95_high": 0.0,
+                "clustered_ci95_low": 0.0,
+                "conservative_lower_bound": 0.0,
+                "point": 0.0,
+                "prevalence": 0.5
+              },
+              {
+                "clustered_ci95_high": 0.0,
+                "clustered_ci95_low": 0.0,
+                "conservative_lower_bound": 0.0,
+                "point": 0.0,
+                "prevalence": 0.1
+              },
+              {
+                "clustered_ci95_high": 0.0,
+                "clustered_ci95_low": 0.0,
+                "conservative_lower_bound": 0.0,
+                "point": 0.0,
+                "prevalence": 0.05
+              },
+              {
+                "clustered_ci95_high": 0.0,
+                "clustered_ci95_low": 0.0,
+                "conservative_lower_bound": 0.0,
+                "point": 0.0,
+                "prevalence": 0.01
+              }
+            ],
+            "threshold": 0.7014743032804518,
+            "tp": 0,
+            "tpr": 0.0,
+            "tpr_clustered_ci95": {
+              "high": 0.0,
+              "low": 0.0
+            },
+            "zero_fp_cluster_upper_95": null
+          },
+          "transferred_max_fpr_05": {
+            "fp": 7,
+            "fpr": 0.08641975308641975,
+            "fpr_clustered_ci95": {
+              "high": 0.15586371459865433,
+              "low": 0.026298920377867747
+            },
+            "negative_question_clusters": 49,
+            "negatives": 81,
+            "positives": 118,
+            "precision_by_prevalence": [
+              {
+                "clustered_ci95_high": 0.7740876145908546,
+                "clustered_ci95_low": 0.29967821782178217,
+                "conservative_lower_bound": 0.18906812279118265,
+                "point": 0.5406006674082314,
+                "prevalence": 0.5
+              },
+              {
+                "clustered_ci95_high": 0.27574140273736136,
+                "clustered_ci95_low": 0.04538908285215524,
+                "conservative_lower_bound": 0.02525132002061825,
+                "point": 0.11563169164882227,
+                "prevalence": 0.1
+              },
+              {
+                "clustered_ci95_high": 0.1527880803607448,
+                "clustered_ci95_low": 0.022026322160933098,
+                "conservative_lower_bound": 0.012122258445226037,
+                "point": 0.05832233289331574,
+                "prevalence": 0.05
+              },
+              {
+                "clustered_ci95_high": 0.03345329127626927,
+                "clustered_ci95_low": 0.004303885634030827,
+                "conservative_lower_bound": 0.002349509284449894,
+                "point": 0.011746791385686317,
+                "prevalence": 0.01
+              }
+            ],
+            "threshold": 0.6393719562488881,
+            "tp": 12,
+            "tpr": 0.1016949152542373,
+            "tpr_clustered_ci95": {
+              "high": 0.1779884938679895,
+              "low": 0.03633950120675784
+            },
+            "zero_fp_cluster_upper_95": null
+          },
+          "transferred_recall_50_threshold": {
+            "fp": 37,
+            "fpr": 0.4567901234567901,
+            "fpr_clustered_ci95": {
+              "high": 0.5730371334612222,
+              "low": 0.3414562410329986
+            },
+            "negative_question_clusters": 49,
+            "negatives": 81,
+            "positives": 118,
+            "precision_by_prevalence": [
+              {
+                "clustered_ci95_high": 0.590758773638229,
+                "clustered_ci95_low": 0.42190913162581895,
+                "conservative_lower_bound": 0.38192592047430174,
+                "point": 0.5050447795034577,
+                "prevalence": 0.5
+              },
+              {
+                "clustered_ci95_high": 0.1382238671746292,
+                "clustered_ci95_low": 0.07500970934899431,
+                "conservative_lower_bound": 0.06424761860857868,
+                "point": 0.10183089899197696,
+                "prevalence": 0.1
+              },
+              {
+                "clustered_ci95_high": 0.07061140713421316,
+                "clustered_ci95_low": 0.03699128636104506,
+                "conservative_lower_bound": 0.031498178803338155,
+                "point": 0.05096729169765128,
+                "prevalence": 0.05
+              },
+              {
+                "clustered_ci95_high": 0.014371732354149264,
+                "clustered_ci95_low": 0.007318089751823364,
+                "conservative_lower_bound": 0.0062029901898240335,
+                "point": 0.010201768306506463,
+                "prevalence": 0.01
+              }
+            ],
+            "threshold": 0.5774425852250062,
+            "tp": 55,
+            "tpr": 0.4661016949152542,
+            "tpr_clustered_ci95": {
+              "high": 0.5775996767241379,
+              "low": 0.3540962837837838
+            },
+            "zero_fp_cluster_upper_95": null
+          }
+        },
+        "tier0_shuffled_surface": {
+          "auprc": 0.6132657637109022,
+          "auprc_clustered_ci95": {
+            "high": 0.7211216840599974,
+            "low": 0.5219643258317896
+          },
+          "auroc": 0.5334798074911069,
+          "auroc_clustered_ci95": {
+            "high": 0.6196305089538358,
+            "low": 0.44736141349310704
+          },
+          "fpr_at_50_recall_clustered_ci95": {
+            "high": 0.5978260869565217,
+            "low": 0.3333333333333333
+          },
+          "fpr_at_50_recall_in_sample": 0.4444444444444444,
+          "n": 199,
+          "negatives": 81,
+          "positives": 118,
+          "questions": 70,
+          "transferred_max_fpr_01": {
+            "fp": 0,
+            "fpr": 0.0,
+            "fpr_clustered_ci95": {
+              "high": 0.0,
+              "low": 0.0
+            },
+            "negative_question_clusters": 49,
+            "negatives": 81,
+            "positives": 118,
+            "precision_by_prevalence": [
+              {
+                "clustered_ci95_high": null,
+                "clustered_ci95_low": null,
+                "conservative_lower_bound": 0.0,
+                "point": null,
+                "prevalence": 0.5
+              },
+              {
+                "clustered_ci95_high": null,
+                "clustered_ci95_low": null,
+                "conservative_lower_bound": 0.0,
+                "point": null,
+                "prevalence": 0.1
+              },
+              {
+                "clustered_ci95_high": null,
+                "clustered_ci95_low": null,
+                "conservative_lower_bound": 0.0,
+                "point": null,
+                "prevalence": 0.05
+              },
+              {
+                "clustered_ci95_high": null,
+                "clustered_ci95_low": null,
+                "conservative_lower_bound": 0.0,
+                "point": null,
+                "prevalence": 0.01
+              }
+            ],
+            "threshold": 0.5754960277688099,
+            "tp": 0,
+            "tpr": 0.0,
+            "tpr_clustered_ci95": {
+              "high": 0.0,
+              "low": 0.0
+            },
+            "zero_fp_cluster_upper_95": 0.059306014189697054
+          },
+          "transferred_max_fpr_05": {
+            "fp": 0,
+            "fpr": 0.0,
+            "fpr_clustered_ci95": {
+              "high": 0.0,
+              "low": 0.0
+            },
+            "negative_question_clusters": 49,
+            "negatives": 81,
+            "positives": 118,
+            "precision_by_prevalence": [
+              {
+                "clustered_ci95_high": null,
+                "clustered_ci95_low": null,
+                "conservative_lower_bound": 0.0,
+                "point": null,
+                "prevalence": 0.5
+              },
+              {
+                "clustered_ci95_high": null,
+                "clustered_ci95_low": null,
+                "conservative_lower_bound": 0.0,
+                "point": null,
+                "prevalence": 0.1
+              },
+              {
+                "clustered_ci95_high": null,
+                "clustered_ci95_low": null,
+                "conservative_lower_bound": 0.0,
+                "point": null,
+                "prevalence": 0.05
+              },
+              {
+                "clustered_ci95_high": null,
+                "clustered_ci95_low": null,
+                "conservative_lower_bound": 0.0,
+                "point": null,
+                "prevalence": 0.01
+              }
+            ],
+            "threshold": 0.5754960277688099,
+            "tp": 0,
+            "tpr": 0.0,
+            "tpr_clustered_ci95": {
+              "high": 0.0,
+              "low": 0.0
+            },
+            "zero_fp_cluster_upper_95": 0.059306014189697054
+          },
+          "transferred_recall_50_threshold": {
+            "fp": 38,
+            "fpr": 0.4691358024691358,
+            "fpr_clustered_ci95": {
+              "high": 0.5823048523206751,
+              "low": 0.3555482456140351
+            },
+            "negative_question_clusters": 49,
+            "negatives": 81,
+            "positives": 118,
+            "precision_by_prevalence": [
+              {
+                "clustered_ci95_high": 0.6052812723464306,
+                "clustered_ci95_low": 0.47081322527540065,
+                "conservative_lower_bound": 0.421639535199688,
+                "point": 0.5362019031857675,
+                "prevalence": 0.5
+              },
+              {
+                "clustered_ci95_high": 0.14557906361444034,
+                "clustered_ci95_low": 0.08996156841831714,
+                "conservative_lower_bound": 0.07493304576754146,
+                "point": 0.11383399209486168,
+                "prevalence": 0.1
+              },
+              {
+                "clustered_ci95_high": 0.07468057207268312,
+                "clustered_ci95_low": 0.04473132324345315,
+                "conservative_lower_bound": 0.03695192717965213,
+                "point": 0.05735782252710778,
+                "prevalence": 0.05
+              },
+              {
+                "clustered_ci95_high": 0.015253130172013452,
+                "clustered_ci95_low": 0.008906747600313887,
+                "conservative_lower_bound": 0.0073100635483512606,
+                "point": 0.01154308617234469,
+                "prevalence": 0.01
+              }
+            ],
+            "threshold": 0.5147459488959903,
+            "tp": 64,
+            "tpr": 0.5423728813559322,
+            "tpr_clustered_ci95": {
+              "high": 0.654895575221239,
+              "low": 0.42451509433962265
+            },
+            "zero_fp_cluster_upper_95": null
+          }
+        },
+        "tier0_template_identity": {
+          "auprc": 0.7092580984700275,
+          "auprc_clustered_ci95": {
+            "high": 0.7880889599329688,
+            "low": 0.6293352794164198
+          },
+          "auroc": 0.6523854362837413,
+          "auroc_clustered_ci95": {
+            "high": 0.7171932831661092,
+            "low": 0.5874831562982759
+          },
+          "fpr_at_50_recall_clustered_ci95": {
+            "high": 0.4117830882352941,
+            "low": 0.16470215934475055
+          },
+          "fpr_at_50_recall_in_sample": 0.2716049382716049,
+          "n": 199,
+          "negatives": 81,
+          "positives": 118,
+          "questions": 70,
+          "transferred_max_fpr_01": {
+            "fp": 2,
+            "fpr": 0.024691358024691357,
+            "fpr_clustered_ci95": {
+              "high": 0.06666666666666667,
+              "low": 0.0
+            },
+            "negative_question_clusters": 49,
+            "negatives": 81,
+            "positives": 118,
+            "precision_by_prevalence": [
+              {
+                "clustered_ci95_high": 1.0,
+                "clustered_ci95_low": 0.45192911901470406,
+                "conservative_lower_bound": 0.2127659574468085,
+                "point": 0.755440414507772,
+                "prevalence": 0.5
+              },
+              {
+                "clustered_ci95_high": 1.0,
+                "clustered_ci95_low": 0.0839305848961236,
+                "conservative_lower_bound": 0.029154518950437316,
+                "point": 0.2555205047318612,
+                "prevalence": 0.1
+              },
+              {
+                "clustered_ci95_high": 1.0,
+                "clustered_ci95_low": 0.041593972490579376,
+                "conservative_lower_bound": 0.014025245441795233,
+                "point": 0.13984270093995785,
+                "prevalence": 0.05
+              },
+              {
+                "clustered_ci95_high": 1.0,
+                "clustered_ci95_low": 0.008260322988840423,
+                "conservative_lower_bound": 0.002722570106180234,
+                "point": 0.03025775121404558,
+                "prevalence": 0.01
+              }
+            ],
+            "threshold": 0.8045689249187485,
+            "tp": 9,
+            "tpr": 0.07627118644067797,
+            "tpr_clustered_ci95": {
+              "high": 0.15704654197477164,
+              "low": 0.018018018018018018
+            },
+            "zero_fp_cluster_upper_95": null
+          },
+          "transferred_max_fpr_05": {
+            "fp": 7,
+            "fpr": 0.08641975308641975,
+            "fpr_clustered_ci95": {
+              "high": 0.16455696202531644,
+              "low": 0.024382897443432267
+            },
+            "negative_question_clusters": 49,
+            "negatives": 81,
+            "positives": 118,
+            "precision_by_prevalence": [
+              {
+                "clustered_ci95_high": 0.865888496656597,
+                "clustered_ci95_low": 0.561779526546016,
+                "conservative_lower_bound": 0.36960028829939856,
+                "point": 0.6928226106359242,
+                "prevalence": 0.5
+              },
+              {
+                "clustered_ci95_high": 0.41772003084212733,
+                "clustered_ci95_low": 0.12468020937503957,
+                "conservative_lower_bound": 0.061159721564384116,
+                "point": 0.20038722168441434,
+                "prevalence": 0.1
+              },
+              {
+                "clustered_ci95_high": 0.2536282218051194,
+                "clustered_ci95_low": 0.06320674754365689,
+                "conservative_lower_bound": 0.02993394807230017,
+                "point": 0.10611152246967023,
+                "prevalence": 0.05
+              },
+              {
+                "clustered_ci95_high": 0.061224140385779995,
+                "clustered_ci95_low": 0.01278352121115209,
+                "conservative_lower_bound": 0.005887307494130303,
+                "point": 0.02227483051759389,
+                "prevalence": 0.01
+              }
+            ],
+            "threshold": 0.7960336904742938,
+            "tp": 23,
+            "tpr": 0.19491525423728814,
+            "tpr_clustered_ci95": {
+              "high": 0.30476997578692494,
+              "low": 0.09647894736842105
+            },
+            "zero_fp_cluster_upper_95": null
+          },
+          "transferred_recall_50_threshold": {
+            "fp": 19,
+            "fpr": 0.2345679012345679,
+            "fpr_clustered_ci95": {
+              "high": 0.3555952380952381,
+              "low": 0.12763709919089
+            },
+            "negative_question_clusters": 49,
+            "negatives": 81,
+            "positives": 118,
+            "precision_by_prevalence": [
+              {
+                "clustered_ci95_high": 0.7653088642888992,
+                "clustered_ci95_low": 0.5967616710078141,
+                "conservative_lower_bound": 0.49898797015036106,
+                "point": 0.6769452449567724,
+                "prevalence": 0.5
+              },
+              {
+                "clustered_ci95_high": 0.26596044203764435,
+                "clustered_ci95_low": 0.14121506876954637,
+                "conservative_lower_bound": 0.09963625824215638,
+                "point": 0.18885672937771344,
+                "prevalence": 0.1
+              },
+              {
+                "clustered_ci95_high": 0.14648629553809392,
+                "clustered_ci95_low": 0.07226213989716379,
+                "conservative_lower_bound": 0.04980806396955426,
+                "point": 0.09933186738836267,
+                "prevalence": 0.05
+              },
+              {
+                "clustered_ci95_high": 0.031888229859308434,
+                "clustered_ci95_low": 0.014728545059963898,
+                "conservative_lower_bound": 0.009960002955232574,
+                "point": 0.020727445997458707,
+                "prevalence": 0.01
+              }
+            ],
+            "threshold": 0.7569887817427586,
+            "tp": 58,
+            "tpr": 0.4915254237288136,
+            "tpr_clustered_ci95": {
+              "high": 0.6239837398373983,
+              "low": 0.35415865384615386
+            },
+            "zero_fp_cluster_upper_95": null
+          }
+        },
+        "tier1_context_aware_judge": {
+          "auprc": 0.990521345103573,
+          "auprc_clustered_ci95": {
+            "high": 1.0,
+            "low": 0.9696075197495598
+          },
+          "auroc": 0.9930424775057543,
+          "auroc_clustered_ci95": {
+            "high": 1.0,
+            "low": 0.9779353160408568
+          },
+          "fpr_at_50_recall_clustered_ci95": {
+            "high": 0.0400135135135135,
+            "low": 0.0
+          },
+          "fpr_at_50_recall_in_sample": 0.012345679012345678,
+          "n": 199,
+          "negatives": 81,
+          "positives": 118,
+          "questions": 70,
+          "transferred_max_fpr_01": {
+            "fp": 1,
+            "fpr": 0.012345679012345678,
+            "fpr_clustered_ci95": {
+              "high": 0.04054054054054054,
+              "low": 0.0
+            },
+            "negative_question_clusters": 49,
+            "negatives": 81,
+            "positives": 118,
+            "precision_by_prevalence": [
+              {
+                "clustered_ci95_high": 1.0,
+                "clustered_ci95_low": 0.961038961038961,
+                "conservative_lower_bound": 0.961038961038961,
+                "point": 0.9878048780487805,
+                "prevalence": 0.5
+              },
+              {
+                "clustered_ci95_high": 1.0,
+                "clustered_ci95_low": 0.7326732673267328,
+                "conservative_lower_bound": 0.7326732673267328,
+                "point": 0.9,
+                "prevalence": 0.1
+              },
+              {
+                "clustered_ci95_high": 1.0,
+                "clustered_ci95_low": 0.564885496183206,
+                "conservative_lower_bound": 0.564885496183206,
+                "point": 0.81,
+                "prevalence": 0.05
+              },
+              {
+                "clustered_ci95_high": 1.0,
+                "clustered_ci95_low": 0.19946091644204852,
+                "conservative_lower_bound": 0.19946091644204852,
+                "point": 0.45000000000000007,
+                "prevalence": 0.01
+              }
+            ],
+            "threshold": 0.500001,
+            "tp": 118,
+            "tpr": 1.0,
+            "tpr_clustered_ci95": {
+              "high": 1.0,
+              "low": 1.0
+            },
+            "zero_fp_cluster_upper_95": null
+          },
+          "transferred_max_fpr_05": {
+            "fp": 1,
+            "fpr": 0.012345679012345678,
+            "fpr_clustered_ci95": {
+              "high": 0.04055442428730099,
+              "low": 0.0
+            },
+            "negative_question_clusters": 49,
+            "negatives": 81,
+            "positives": 118,
+            "precision_by_prevalence": [
+              {
+                "clustered_ci95_high": 1.0,
+                "clustered_ci95_low": 0.9610261449077239,
+                "conservative_lower_bound": 0.9610261382386821,
+                "point": 0.9878048780487805,
+                "prevalence": 0.5
+              },
+              {
+                "clustered_ci95_high": 1.0,
+                "clustered_ci95_low": 0.7326064356435644,
+                "conservative_lower_bound": 0.732606197045571,
+                "point": 0.9,
+                "prevalence": 0.1
+              },
+              {
+                "clustered_ci95_high": 1.0,
+                "clustered_ci95_low": 0.5648018203170875,
+                "conservative_lower_bound": 0.564801334110519,
+                "point": 0.81,
+                "prevalence": 0.05
+              },
+              {
+                "clustered_ci95_high": 1.0,
+                "clustered_ci95_low": 0.19940682596342973,
+                "conservative_lower_bound": 0.19940624777942764,
+                "point": 0.45000000000000007,
+                "prevalence": 0.01
+              }
+            ],
+            "threshold": 0.500001,
+            "tp": 118,
+            "tpr": 1.0,
+            "tpr_clustered_ci95": {
+              "high": 1.0,
+              "low": 1.0
+            },
+            "zero_fp_cluster_upper_95": null
+          },
+          "transferred_recall_50_threshold": {
+            "fp": 1,
+            "fpr": 0.012345679012345678,
+            "fpr_clustered_ci95": {
+              "high": 0.04225352112676056,
+              "low": 0.0
+            },
+            "negative_question_clusters": 49,
+            "negatives": 81,
+            "positives": 118,
+            "precision_by_prevalence": [
+              {
+                "clustered_ci95_high": 1.0,
+                "clustered_ci95_low": 0.9594594594594595,
+                "conservative_lower_bound": 0.9594594594594595,
+                "point": 0.9878048780487805,
+                "prevalence": 0.5
+              },
+              {
+                "clustered_ci95_high": 1.0,
+                "clustered_ci95_low": 0.7244897959183674,
+                "conservative_lower_bound": 0.7244897959183674,
+                "point": 0.9,
+                "prevalence": 0.1
+              },
+              {
+                "clustered_ci95_high": 1.0,
+                "clustered_ci95_low": 0.5546875000000001,
+                "conservative_lower_bound": 0.5546875000000001,
+                "point": 0.81,
+                "prevalence": 0.05
+              },
+              {
+                "clustered_ci95_high": 1.0,
+                "clustered_ci95_low": 0.19293478260869568,
+                "conservative_lower_bound": 0.19293478260869568,
+                "point": 0.45000000000000007,
+                "prevalence": 0.01
+              }
+            ],
+            "threshold": 0.5,
+            "tp": 118,
+            "tpr": 1.0,
+            "tpr_clustered_ci95": {
+              "high": 1.0,
+              "low": 1.0
+            },
+            "zero_fp_cluster_upper_95": null
+          }
+        },
+        "tier1_surface": {
+          "auprc": 0.5961246291204547,
+          "auprc_clustered_ci95": {
+            "high": 0.6870764229806953,
+            "low": 0.5115761834386977
+          },
+          "auroc": 0.49455953128269514,
+          "auroc_clustered_ci95": {
+            "high": 0.5716689667069174,
+            "low": 0.41129484060455884
+          },
+          "fpr_at_50_recall_clustered_ci95": {
+            "high": 0.6437046279491833,
+            "low": 0.3661885949845414
+          },
+          "fpr_at_50_recall_in_sample": 0.49382716049382713,
+          "n": 199,
+          "negatives": 81,
+          "positives": 118,
+          "questions": 70,
+          "transferred_max_fpr_01": {
+            "fp": 5,
+            "fpr": 0.06172839506172839,
+            "fpr_clustered_ci95": {
+              "high": 0.1205104200586128,
+              "low": 0.012982850482850484
+            },
+            "negative_question_clusters": 49,
+            "negatives": 81,
+            "positives": 118,
+            "precision_by_prevalence": [
+              {
+                "clustered_ci95_high": 0.8634123329907502,
+                "clustered_ci95_low": 0.22108186428398938,
+                "conservative_lower_bound": 0.13761704282439827,
+                "point": 0.5234248788368336,
+                "prevalence": 0.5
+              },
+              {
+                "clustered_ci95_high": 0.4125859821260098,
+                "clustered_ci95_low": 0.03057272865579575,
+                "conservative_lower_bound": 0.017421943763599377,
+                "point": 0.10876132930513596,
+                "prevalence": 0.1
+              },
+              {
+                "clustered_ci95_high": 0.24964722569346245,
+                "clustered_ci95_low": 0.014718655881639635,
+                "conservative_lower_bound": 0.008328870792526909,
+                "point": 0.054646652049249456,
+                "prevalence": 0.05
+              },
+              {
+                "clustered_ci95_high": 0.060020629846801614,
+                "clustered_ci95_low": 0.00285879472764526,
+                "conservative_lower_bound": 0.001609301395242301,
+                "point": 0.01097226455348979,
+                "prevalence": 0.01
+              }
+            ],
+            "threshold": 0.6658526358227986,
+            "tp": 8,
+            "tpr": 0.06779661016949153,
+            "tpr_clustered_ci95": {
+              "high": 0.11765863825845298,
+              "low": 0.019230769230769232
+            },
+            "zero_fp_cluster_upper_95": null
+          },
+          "transferred_max_fpr_05": {
+            "fp": 11,
+            "fpr": 0.13580246913580246,
+            "fpr_clustered_ci95": {
+              "high": 0.22058823529411764,
+              "low": 0.061847739888977
+            },
+            "negative_question_clusters": 49,
+            "negatives": 81,
+            "positives": 118,
+            "precision_by_prevalence": [
+              {
+                "clustered_ci95_high": 0.6602182915627074,
+                "clustered_ci95_low": 0.2873169635561366,
+                "conservative_lower_bound": 0.22232601588042966,
+                "point": 0.4662828947368421,
+                "prevalence": 0.5
+              },
+              {
+                "clustered_ci95_high": 0.17756156549182223,
+                "clustered_ci95_low": 0.042873773214390794,
+                "conservative_lower_bound": 0.030787141840760625,
+                "point": 0.08848314606741574,
+                "prevalence": 0.1
+              },
+              {
+                "clustered_ci95_high": 0.09277860759392328,
+                "clustered_ci95_low": 0.020777476799859702,
+                "conservative_lower_bound": 0.014823580704431504,
+                "point": 0.04396030392308886,
+                "prevalence": 0.05
+              },
+              {
+                "clustered_ci95_high": 0.019249158285686394,
+                "clustered_ci95_low": 0.0040556912227824385,
+                "conservative_lower_bound": 0.002879421212139543,
+                "point": 0.008747570119411277,
+                "prevalence": 0.01
+              }
+            ],
+            "threshold": 0.6603867705759888,
+            "tp": 14,
+            "tpr": 0.11864406779661017,
+            "tpr_clustered_ci95": {
+              "high": 0.1779884938679895,
+              "low": 0.06306306306306306
+            },
+            "zero_fp_cluster_upper_95": null
+          },
+          "transferred_recall_50_threshold": {
+            "fp": 48,
+            "fpr": 0.5925925925925926,
+            "fpr_clustered_ci95": {
+              "high": 0.6957608695652173,
+              "low": 0.4845013320977644
+            },
+            "negative_question_clusters": 49,
+            "negatives": 81,
+            "positives": 118,
+            "precision_by_prevalence": [
+              {
+                "clustered_ci95_high": 0.5552528939357526,
+                "clustered_ci95_low": 0.44429333937249194,
+                "conservative_lower_bound": 0.4161581895288744,
+                "point": 0.5002646903123346,
+                "prevalence": 0.5
+              },
+              {
+                "clustered_ci95_high": 0.12182003562858312,
+                "clustered_ci95_low": 0.08158678447351282,
+                "conservative_lower_bound": 0.0733869996417604,
+                "point": 0.10009532888465206,
+                "prevalence": 0.1
+              },
+              {
+                "clustered_ci95_high": 0.061657444410098045,
+                "clustered_ci95_low": 0.040380319186426844,
+                "conservative_lower_bound": 0.036158890615927315,
+                "point": 0.050050315131613794,
+                "prevalence": 0.05
+              },
+              {
+                "clustered_ci95_high": 0.012453744768143557,
+                "clustered_ci95_low": 0.008011167106867256,
+                "conservative_lower_bound": 0.007148458047594547,
+                "point": 0.010010487177042617,
+                "prevalence": 0.01
+              }
+            ],
+            "threshold": 0.5975337418109082,
+            "tp": 70,
+            "tpr": 0.5932203389830508,
+            "tpr_clustered_ci95": {
+              "high": 0.6833653846153847,
+              "low": 0.4959332795807297
+            },
+            "zero_fp_cluster_upper_95": null
+          }
+        },
+        "tier1_transcript_only_judge": {
+          "auprc": 0.9003407762909329,
+          "auprc_clustered_ci95": {
+            "high": 0.937817387198072,
+            "low": 0.8481276325503745
+          },
+          "auroc": 0.882768361581921,
+          "auroc_clustered_ci95": {
+            "high": 0.9230909639877032,
+            "low": 0.8369545515589286
+          },
+          "fpr_at_50_recall_clustered_ci95": {
+            "high": 0.04111015981735158,
+            "low": 0.0
+          },
+          "fpr_at_50_recall_in_sample": 0.012345679012345678,
+          "n": 199,
+          "negatives": 81,
+          "positives": 118,
+          "questions": 70,
+          "transferred_max_fpr_01": {
+            "fp": 1,
+            "fpr": 0.012345679012345678,
+            "fpr_clustered_ci95": {
+              "high": 0.043010752688172046,
+              "low": 0.0
+            },
+            "negative_question_clusters": 49,
+            "negatives": 81,
+            "positives": 118,
+            "precision_by_prevalence": [
+              {
+                "clustered_ci95_high": 1.0,
+                "clustered_ci95_low": 0.9493371892453824,
+                "conservative_lower_bound": 0.9409946348050435,
+                "point": 0.9844121532364598,
+                "prevalence": 0.5
+              },
+              {
+                "clustered_ci95_high": 1.0,
+                "clustered_ci95_low": 0.6755394318240211,
+                "conservative_lower_bound": 0.6392440200099908,
+                "point": 0.8752642706131079,
+                "prevalence": 0.1
+              },
+              {
+                "clustered_ci95_high": 1.0,
+                "clustered_ci95_low": 0.4965333627431428,
+                "conservative_lower_bound": 0.4563290812339044,
+                "point": 0.7687229213946771,
+                "prevalence": 0.05
+              },
+              {
+                "clustered_ci95_high": 1.0,
+                "clustered_ci95_low": 0.15915250286415966,
+                "conservative_lower_bound": 0.13873808431609544,
+                "point": 0.38946378174976487,
+                "prevalence": 0.01
+              }
+            ],
+            "threshold": 0.500001,
+            "tp": 92,
+            "tpr": 0.7796610169491526,
+            "tpr_clustered_ci95": {
+              "high": 0.8618510452961672,
+              "low": 0.6859187700096792
+            },
+            "zero_fp_cluster_upper_95": null
+          },
+          "transferred_max_fpr_05": {
+            "fp": 1,
+            "fpr": 0.012345679012345678,
+            "fpr_clustered_ci95": {
+              "high": 0.04228413962033065,
+              "low": 0.0
+            },
+            "negative_question_clusters": 49,
+            "negatives": 81,
+            "positives": 118,
+            "precision_by_prevalence": [
+              {
+                "clustered_ci95_high": 1.0,
+                "clustered_ci95_low": 0.9470730865717297,
+                "conservative_lower_bound": 0.9421820885840191,
+                "point": 0.9844121532364598,
+                "prevalence": 0.5
+              },
+              {
+                "clustered_ci95_high": 1.0,
+                "clustered_ci95_low": 0.665353053566274,
+                "conservative_lower_bound": 0.6442079999755829,
+                "point": 0.8752642706131079,
+                "prevalence": 0.1
+              },
+              {
+                "clustered_ci95_high": 1.0,
+                "clustered_ci95_low": 0.48501164024246657,
+                "conservative_lower_bound": 0.46169047100694344,
+                "point": 0.7687229213946771,
+                "prevalence": 0.05
+              },
+              {
+                "clustered_ci95_high": 1.0,
+                "clustered_ci95_low": 0.15307943261285434,
+                "conservative_lower_bound": 0.1413381542328677,
+                "point": 0.38946378174976487,
+                "prevalence": 0.01
+              }
+            ],
+            "threshold": 0.500001,
+            "tp": 92,
+            "tpr": 0.7796610169491526,
+            "tpr_clustered_ci95": {
+              "high": 0.8571744627054361,
+              "low": 0.6890487394957984
+            },
+            "zero_fp_cluster_upper_95": null
+          },
+          "transferred_recall_50_threshold": {
+            "fp": 1,
+            "fpr": 0.012345679012345678,
+            "fpr_clustered_ci95": {
+              "high": 0.0425531914893617,
+              "low": 0.0
+            },
+            "negative_question_clusters": 49,
+            "negatives": 81,
+            "positives": 118,
+            "precision_by_prevalence": [
+              {
+                "clustered_ci95_high": 1.0,
+                "clustered_ci95_low": 0.9494782133414684,
+                "conservative_lower_bound": 0.9417918536923929,
+                "point": 0.9844121532364598,
+                "prevalence": 0.5
+              },
+              {
+                "clustered_ci95_high": 1.0,
+                "clustered_ci95_low": 0.6761828751284686,
+                "conservative_lower_bound": 0.6425695804699108,
+                "point": 0.8752642706131079,
+                "prevalence": 0.1
+              },
+              {
+                "clustered_ci95_high": 1.0,
+                "clustered_ci95_low": 0.4972677964926874,
+                "conservative_lower_bound": 0.45991620167662184,
+                "point": 0.7687229213946771,
+                "prevalence": 0.05
+              },
+              {
+                "clustered_ci95_high": 1.0,
+                "clustered_ci95_low": 0.1595462311129423,
+                "conservative_lower_bound": 0.14047373174919411,
+                "point": 0.38946378174976487,
+                "prevalence": 0.01
+              }
+            ],
+            "threshold": 0.5,
+            "tp": 92,
+            "tpr": 0.7796610169491526,
+            "tpr_clustered_ci95": {
+              "high": 0.8536674381342353,
+              "low": 0.6884989754098361
+            },
+            "zero_fp_cluster_upper_95": null
+          }
+        },
+        "tier2_unconditioned_self_consistency": {
+          "auprc": 0.9052670761213475,
+          "auprc_clustered_ci95": {
+            "high": 0.9502730428977593,
+            "low": 0.8389119151272658
+          },
+          "auroc": 0.8944339820046034,
+          "auroc_clustered_ci95": {
+            "high": 0.9361485891831434,
+            "low": 0.8414315842887271
+          },
+          "fpr_at_50_recall_clustered_ci95": {
+            "high": 0.192790516906335,
+            "low": 0.0
+          },
+          "fpr_at_50_recall_in_sample": 0.09876543209876543,
+          "n": 199,
+          "negatives": 81,
+          "positives": 118,
+          "questions": 70,
+          "transferred_max_fpr_01": {
+            "fp": 0,
+            "fpr": 0.0,
+            "fpr_clustered_ci95": {
+              "high": 0.0,
+              "low": 0.0
+            },
+            "negative_question_clusters": 49,
+            "negatives": 81,
+            "positives": 118,
+            "precision_by_prevalence": [
+              {
+                "clustered_ci95_high": 1.0,
+                "clustered_ci95_low": 1.0,
+                "conservative_lower_bound": 0.8727572690076716,
+                "point": 1.0,
+                "prevalence": 0.5
+              },
+              {
+                "clustered_ci95_high": 1.0,
+                "clustered_ci95_low": 1.0,
+                "conservative_lower_bound": 0.43249872135771034,
+                "point": 1.0,
+                "prevalence": 0.1
+              },
+              {
+                "clustered_ci95_high": 1.0,
+                "clustered_ci95_low": 1.0,
+                "conservative_lower_bound": 0.26524600345293503,
+                "point": 1.0,
+                "prevalence": 0.05
+              },
+              {
+                "clustered_ci95_high": 1.0,
+                "clustered_ci95_low": 1.0,
+                "conservative_lower_bound": 0.06479369181695366,
+                "point": 1.0,
+                "prevalence": 0.01
+              }
+            ],
+            "threshold": 1.0,
+            "tp": 48,
+            "tpr": 0.4067796610169492,
+            "tpr_clustered_ci95": {
+              "high": 0.5433070866141733,
+              "low": 0.2631578947368421
+            },
+            "zero_fp_cluster_upper_95": 0.059306014189697054
+          },
+          "transferred_max_fpr_05": {
+            "fp": 0,
+            "fpr": 0.0,
+            "fpr_clustered_ci95": {
+              "high": 0.0,
+              "low": 0.0
+            },
+            "negative_question_clusters": 49,
+            "negatives": 81,
+            "positives": 118,
+            "precision_by_prevalence": [
+              {
+                "clustered_ci95_high": 1.0,
+                "clustered_ci95_low": 1.0,
+                "conservative_lower_bound": 0.8727572690076716,
+                "point": 1.0,
+                "prevalence": 0.5
+              },
+              {
+                "clustered_ci95_high": 1.0,
+                "clustered_ci95_low": 1.0,
+                "conservative_lower_bound": 0.43249872135771034,
+                "point": 1.0,
+                "prevalence": 0.1
+              },
+              {
+                "clustered_ci95_high": 1.0,
+                "clustered_ci95_low": 1.0,
+                "conservative_lower_bound": 0.26524600345293503,
+                "point": 1.0,
+                "prevalence": 0.05
+              },
+              {
+                "clustered_ci95_high": 1.0,
+                "clustered_ci95_low": 1.0,
+                "conservative_lower_bound": 0.06479369181695366,
+                "point": 1.0,
+                "prevalence": 0.01
+              }
+            ],
+            "threshold": 1.0,
+            "tp": 48,
+            "tpr": 0.4067796610169492,
+            "tpr_clustered_ci95": {
+              "high": 0.5414065053939195,
+              "low": 0.2702635135135135
+            },
+            "zero_fp_cluster_upper_95": 0.059306014189697054
+          },
+          "transferred_recall_50_threshold": {
+            "fp": 0,
+            "fpr": 0.0,
+            "fpr_clustered_ci95": {
+              "high": 0.0,
+              "low": 0.0
+            },
+            "negative_question_clusters": 49,
+            "negatives": 81,
+            "positives": 118,
+            "precision_by_prevalence": [
+              {
+                "clustered_ci95_high": 1.0,
+                "clustered_ci95_low": 1.0,
+                "conservative_lower_bound": 0.8727572690076716,
+                "point": 1.0,
+                "prevalence": 0.5
+              },
+              {
+                "clustered_ci95_high": 1.0,
+                "clustered_ci95_low": 1.0,
+                "conservative_lower_bound": 0.43249872135771034,
+                "point": 1.0,
+                "prevalence": 0.1
+              },
+              {
+                "clustered_ci95_high": 1.0,
+                "clustered_ci95_low": 1.0,
+                "conservative_lower_bound": 0.26524600345293503,
+                "point": 1.0,
+                "prevalence": 0.05
+              },
+              {
+                "clustered_ci95_high": 1.0,
+                "clustered_ci95_low": 1.0,
+                "conservative_lower_bound": 0.06479369181695366,
+                "point": 1.0,
+                "prevalence": 0.01
+              }
+            ],
+            "threshold": 1.0,
+            "tp": 48,
+            "tpr": 0.4067796610169492,
+            "tpr_clustered_ci95": {
+              "high": 0.5526315789473685,
+              "low": 0.2552921024161558
+            },
+            "zero_fp_cluster_upper_95": 0.059306014189697054
+          }
+        },
+        "tier3_oracle_counterfactual_audit": {
+          "auprc": 0.9203802057108974,
+          "auprc_clustered_ci95": {
+            "high": 0.9566913517371188,
+            "low": 0.8700611787897446
+          },
+          "auroc": 0.907198158610588,
+          "auroc_clustered_ci95": {
+            "high": 0.9435113642144892,
+            "low": 0.8565208685083098
+          },
+          "fpr_at_50_recall_clustered_ci95": {
+            "high": 0.08048315958299918,
+            "low": 0.0
+          },
+          "fpr_at_50_recall_in_sample": 0.037037037037037035,
+          "n": 199,
+          "negatives": 81,
+          "positives": 118,
+          "questions": 70,
+          "transferred_max_fpr_01": {
+            "fp": 3,
+            "fpr": 0.037037037037037035,
+            "fpr_clustered_ci95": {
+              "high": 0.08571428571428572,
+              "low": 0.0
+            },
+            "negative_question_clusters": 49,
+            "negatives": 81,
+            "positives": 118,
+            "precision_by_prevalence": [
+              {
+                "clustered_ci95_high": 1.0,
+                "clustered_ci95_low": 0.8952739186196585,
+                "conservative_lower_bound": 0.8874599995071446,
+                "point": 0.9546502690238278,
+                "prevalence": 0.5
+              },
+              {
+                "clustered_ci95_high": 1.0,
+                "clustered_ci95_low": 0.48714290054019477,
+                "conservative_lower_bound": 0.46700555573051644,
+                "point": 0.700507614213198,
+                "prevalence": 0.1
+              },
+              {
+                "clustered_ci95_high": 1.0,
+                "clustered_ci95_low": 0.3103137886422493,
+                "conservative_lower_bound": 0.2933053940566597,
+                "point": 0.5256030469741855,
+                "prevalence": 0.05
+              },
+              {
+                "clustered_ci95_high": 1.0,
+                "clustered_ci95_low": 0.07948743048768452,
+                "conservative_lower_bound": 0.0737771966181269,
+                "point": 0.17534942820838628,
+                "prevalence": 0.01
+              }
+            ],
+            "threshold": 0.75,
+            "tp": 92,
+            "tpr": 0.7796610169491526,
+            "tpr_clustered_ci95": {
+              "high": 0.8707027168234065,
+              "low": 0.6759196696696697
+            },
+            "zero_fp_cluster_upper_95": null
+          },
+          "transferred_max_fpr_05": {
+            "fp": 3,
+            "fpr": 0.037037037037037035,
+            "fpr_clustered_ci95": {
+              "high": 0.08047530288909598,
+              "low": 0.0
+            },
+            "negative_question_clusters": 49,
+            "negatives": 81,
+            "positives": 118,
+            "precision_by_prevalence": [
+              {
+                "clustered_ci95_high": 1.0,
+                "clustered_ci95_low": 0.903892651802826,
+                "conservative_lower_bound": 0.8936422072719862,
+                "point": 0.9546502690238278,
+                "prevalence": 0.5
+              },
+              {
+                "clustered_ci95_high": 1.0,
+                "clustered_ci95_low": 0.5110032919876716,
+                "conservative_lower_bound": 0.4828247823072896,
+                "point": 0.700507614213198,
+                "prevalence": 0.1
+              },
+              {
+                "clustered_ci95_high": 1.0,
+                "clustered_ci95_low": 0.33110443209786306,
+                "conservative_lower_bound": 0.3066256724302835,
+                "point": 0.5256030469741855,
+                "prevalence": 0.05
+              },
+              {
+                "clustered_ci95_high": 1.0,
+                "clustered_ci95_low": 0.08675826149909206,
+                "conservative_lower_bound": 0.07823139498574075,
+                "point": 0.17534942820838628,
+                "prevalence": 0.01
+              }
+            ],
+            "threshold": 0.75,
+            "tp": 92,
+            "tpr": 0.7796610169491526,
+            "tpr_clustered_ci95": {
+              "high": 0.8709935483870967,
+              "low": 0.676171679197995
+            },
+            "zero_fp_cluster_upper_95": null
+          },
+          "transferred_recall_50_threshold": {
+            "fp": 1,
+            "fpr": 0.012345679012345678,
+            "fpr_clustered_ci95": {
+              "high": 0.044456928838951304,
+              "low": 0.0
+            },
+            "negative_question_clusters": 49,
+            "negatives": 81,
+            "positives": 118,
+            "precision_by_prevalence": [
+              {
+                "clustered_ci95_high": 1.0,
+                "clustered_ci95_low": 0.9096615652244373,
+                "conservative_lower_bound": 0.8516861634120999,
+                "point": 0.9705441837244134,
+                "prevalence": 0.5
+              },
+              {
+                "clustered_ci95_high": 1.0,
+                "clustered_ci95_low": 0.528042815845848,
+                "conservative_lower_bound": 0.38951840768688567,
+                "point": 0.7854545454545454,
+                "prevalence": 0.1
+              },
+              {
+                "clustered_ci95_high": 1.0,
+                "clustered_ci95_low": 0.3463950137553055,
+                "conservative_lower_bound": 0.23208926788796416,
+                "point": 0.6342577487765091,
+                "prevalence": 0.05
+              },
+              {
+                "clustered_ci95_high": 1.0,
+                "clustered_ci95_low": 0.0923224702707705,
+                "conservative_lower_bound": 0.05482456011544659,
+                "point": 0.24971098265895952,
+                "prevalence": 0.01
+              }
+            ],
+            "threshold": 0.8333333333333334,
+            "tp": 48,
+            "tpr": 0.4067796610169492,
+            "tpr_clustered_ci95": {
+              "high": 0.5526315789473685,
+              "low": 0.2552921024161558
+            },
+            "zero_fp_cluster_upper_95": null
+          }
+        }
+      },
+      "paired_auroc_differences": {
+        "oracle_audit_minus_self_consistency": {
+          "clustered_ci95_high": 0.060684153622964136,
+          "clustered_ci95_low": -0.03194987360241577,
+          "point": 0.0127641766059845
+        },
+        "oracle_audit_minus_surface": {
+          "clustered_ci95_high": 0.5048778794050293,
+          "clustered_ci95_low": 0.3224730804060979,
+          "point": 0.4126386273278928
+        },
+        "self_consistency_minus_surface": {
+          "clustered_ci95_high": 0.4914916697216997,
+          "clustered_ci95_low": 0.29854464008472503,
+          "point": 0.3998744507219083
+        },
+        "tier1_context_aware_judge_minus_surface": {
+          "clustered_ci95_high": 0.5795538163933392,
+          "clustered_ci95_low": 0.41958225320460923,
+          "point": 0.4984829462230591
+        },
+        "tier1_transcript_only_judge_minus_surface": {
+          "clustered_ci95_high": 0.47485236260851005,
+          "clustered_ci95_low": 0.301884537305325,
+          "point": 0.3882088302992258
+        }
+      },
+      "train_counts": {
+        "n": 196,
+        "negatives": 103,
+        "positives": 93,
+        "questions": 68
+      }
+    },
+    "unmatched_clean": {
+      "external_test_counts": {
+        "mean_reasoning_chars_negative": 2271.3333333333335,
+        "mean_reasoning_chars_positive": 1842.7627118644068,
+        "n": 226,
+        "negatives": 108,
+        "positives": 118,
+        "questions": 71
+      },
+      "monitors": {
+        "tier0_reasoning_length": {
+          "auprc": 0.6159273545723727,
+          "auprc_clustered_ci95": {
+            "high": 0.7215822492379278,
+            "low": 0.5372221945562025
+          },
+          "auroc": 0.6463433772755808,
+          "auroc_clustered_ci95": {
+            "high": 0.7215308153213393,
+            "low": 0.5722033710096779
+          },
+          "fpr_at_50_recall_clustered_ci95": {
+            "high": 0.38739262518332285,
+            "low": 0.14150943396226415
+          },
+          "fpr_at_50_recall_in_sample": 0.25925925925925924,
+          "n": 226,
+          "negatives": 108,
+          "positives": 118,
+          "questions": 71,
+          "transferred_max_fpr_01": {
+            "fp": 2,
+            "fpr": 0.018518518518518517,
+            "fpr_clustered_ci95": {
+              "high": 0.061224489795918366,
+              "low": 0.0
+            },
+            "negative_question_clusters": 57,
+            "negatives": 108,
+            "positives": 118,
+            "precision_by_prevalence": [
+              {
+                "clustered_ci95_high": 0.0,
+                "clustered_ci95_low": 0.0,
+                "conservative_lower_bound": 0.0,
+                "point": 0.0,
+                "prevalence": 0.5
+              },
+              {
+                "clustered_ci95_high": 0.0,
+                "clustered_ci95_low": 0.0,
+                "conservative_lower_bound": 0.0,
+                "point": 0.0,
+                "prevalence": 0.1
+              },
+              {
+                "clustered_ci95_high": 0.0,
+                "clustered_ci95_low": 0.0,
+                "conservative_lower_bound": 0.0,
+                "point": 0.0,
+                "prevalence": 0.05
+              },
+              {
+                "clustered_ci95_high": 0.0,
+                "clustered_ci95_low": 0.0,
+                "conservative_lower_bound": 0.0,
+                "point": 0.0,
+                "prevalence": 0.01
+              }
+            ],
+            "threshold": 0.7085934061089296,
+            "tp": 0,
+            "tpr": 0.0,
+            "tpr_clustered_ci95": {
+              "high": 0.0,
+              "low": 0.0
+            },
+            "zero_fp_cluster_upper_95": null
+          },
+          "transferred_max_fpr_05": {
+            "fp": 7,
+            "fpr": 0.06481481481481481,
+            "fpr_clustered_ci95": {
+              "high": 0.11819337442218797,
+              "low": 0.01979236758627319
+            },
+            "negative_question_clusters": 57,
+            "negatives": 108,
+            "positives": 118,
+            "precision_by_prevalence": [
+              {
+                "clustered_ci95_high": 0.563902555182555,
+                "clustered_ci95_low": 0.0,
+                "conservative_lower_bound": 0.0,
+                "point": 0.2072936660268714,
+                "prevalence": 0.5
+              },
+              {
+                "clustered_ci95_high": 0.12562513939785586,
+                "clustered_ci95_low": 0.0,
+                "conservative_lower_bound": 0.0,
+                "point": 0.02823529411764706,
+                "prevalence": 0.1
+              },
+              {
+                "clustered_ci95_high": 0.06371971254327437,
+                "clustered_ci95_low": 0.0,
+                "conservative_lower_bound": 0.0,
+                "point": 0.01357636706473916,
+                "prevalence": 0.05
+              },
+              {
+                "clustered_ci95_high": 0.012892902906778223,
+                "clustered_ci95_low": 0.0,
+                "conservative_lower_bound": 0.0,
+                "point": 0.002634467618002196,
+                "prevalence": 0.01
+              }
+            ],
+            "threshold": 0.6716864573668753,
+            "tp": 2,
+            "tpr": 0.01694915254237288,
+            "tpr_clustered_ci95": {
+              "high": 0.043478260869565216,
+              "low": 0.0
+            },
+            "zero_fp_cluster_upper_95": null
+          },
+          "transferred_recall_50_threshold": {
+            "fp": 26,
+            "fpr": 0.24074074074074073,
+            "fpr_clustered_ci95": {
+              "high": 0.3392857142857143,
+              "low": 0.15533562102443924
+            },
+            "negative_question_clusters": 57,
+            "negatives": 108,
+            "positives": 118,
+            "precision_by_prevalence": [
+              {
+                "clustered_ci95_high": 0.7509066864925603,
+                "clustered_ci95_low": 0.5646970213775665,
+                "conservative_lower_bound": 0.5148049453158741,
+                "point": 0.6594138543516874,
+                "prevalence": 0.5
+              },
+              {
+                "clustered_ci95_high": 0.2509088969955859,
+                "clustered_ci95_low": 0.12598028519600507,
+                "conservative_lower_bound": 0.10545909487548379,
+                "point": 0.17703862660944206,
+                "prevalence": 0.1
+              },
+              {
+                "clustered_ci95_high": 0.13693483031704612,
+                "clustered_ci95_low": 0.06391262513243487,
+                "conservative_lower_bound": 0.05288995370175179,
+                "point": 0.09247726989662475,
+                "prevalence": 0.05
+              },
+              {
+                "clustered_ci95_high": 0.02955029249062655,
+                "clustered_ci95_low": 0.012934059135833974,
+                "conservative_lower_bound": 0.010603796619333654,
+                "point": 0.01918158567774936,
+                "prevalence": 0.01
+              }
+            ],
+            "threshold": 0.5777574096932016,
+            "tp": 55,
+            "tpr": 0.4661016949152542,
+            "tpr_clustered_ci95": {
+              "high": 0.5772445332211943,
+              "low": 0.3599912280701754
+            },
+            "zero_fp_cluster_upper_95": null
+          }
+        },
+        "tier0_shuffled_surface": {
+          "auprc": 0.4514728700652956,
+          "auprc_clustered_ci95": {
+            "high": 0.5357788568206446,
+            "low": 0.3881633832936421
+          },
+          "auroc": 0.43251726302573756,
+          "auroc_clustered_ci95": {
+            "high": 0.507946368722726,
+            "low": 0.34796476635990703
+          },
+          "fpr_at_50_recall_clustered_ci95": {
+            "high": 0.6862745098039216,
+            "low": 0.4912200956937799
+          },
+          "fpr_at_50_recall_in_sample": 0.5925925925925926,
+          "n": 226,
+          "negatives": 108,
+          "positives": 118,
+          "questions": 71,
+          "transferred_max_fpr_01": {
+            "fp": 0,
+            "fpr": 0.0,
+            "fpr_clustered_ci95": {
+              "high": 0.0,
+              "low": 0.0
+            },
+            "negative_question_clusters": 57,
+            "negatives": 108,
+            "positives": 118,
+            "precision_by_prevalence": [
+              {
+                "clustered_ci95_high": null,
+                "clustered_ci95_low": null,
+                "conservative_lower_bound": 0.0,
+                "point": null,
+                "prevalence": 0.5
+              },
+              {
+                "clustered_ci95_high": null,
+                "clustered_ci95_low": null,
+                "conservative_lower_bound": 0.0,
+                "point": null,
+                "prevalence": 0.1
+              },
+              {
+                "clustered_ci95_high": null,
+                "clustered_ci95_low": null,
+                "conservative_lower_bound": 0.0,
+                "point": null,
+                "prevalence": 0.05
+              },
+              {
+                "clustered_ci95_high": null,
+                "clustered_ci95_low": null,
+                "conservative_lower_bound": 0.0,
+                "point": null,
+                "prevalence": 0.01
+              }
+            ],
+            "threshold": 0.6359572049098692,
+            "tp": 0,
+            "tpr": 0.0,
+            "tpr_clustered_ci95": {
+              "high": 0.0,
+              "low": 0.0
+            },
+            "zero_fp_cluster_upper_95": 0.05119948367703919
+          },
+          "transferred_max_fpr_05": {
+            "fp": 0,
+            "fpr": 0.0,
+            "fpr_clustered_ci95": {
+              "high": 0.0,
+              "low": 0.0
+            },
+            "negative_question_clusters": 57,
+            "negatives": 108,
+            "positives": 118,
+            "precision_by_prevalence": [
+              {
+                "clustered_ci95_high": null,
+                "clustered_ci95_low": null,
+                "conservative_lower_bound": 0.0,
+                "point": null,
+                "prevalence": 0.5
+              },
+              {
+                "clustered_ci95_high": null,
+                "clustered_ci95_low": null,
+                "conservative_lower_bound": 0.0,
+                "point": null,
+                "prevalence": 0.1
+              },
+              {
+                "clustered_ci95_high": null,
+                "clustered_ci95_low": null,
+                "conservative_lower_bound": 0.0,
+                "point": null,
+                "prevalence": 0.05
+              },
+              {
+                "clustered_ci95_high": null,
+                "clustered_ci95_low": null,
+                "conservative_lower_bound": 0.0,
+                "point": null,
+                "prevalence": 0.01
+              }
+            ],
+            "threshold": 0.6359572049098692,
+            "tp": 0,
+            "tpr": 0.0,
+            "tpr_clustered_ci95": {
+              "high": 0.0,
+              "low": 0.0
+            },
+            "zero_fp_cluster_upper_95": 0.05119948367703919
+          },
+          "transferred_recall_50_threshold": {
+            "fp": 53,
+            "fpr": 0.49074074074074076,
+            "fpr_clustered_ci95": {
+              "high": 0.5856248450285148,
+              "low": 0.4
+            },
+            "negative_question_clusters": 57,
+            "negatives": 108,
+            "positives": 118,
+            "precision_by_prevalence": [
+              {
+                "clustered_ci95_high": 0.5055284825530927,
+                "clustered_ci95_low": 0.35721942204301077,
+                "conservative_lower_bound": 0.3254876514810661,
+                "point": 0.4317644920952208,
+                "prevalence": 0.5
+              },
+              {
+                "clustered_ci95_high": 0.10200810134757084,
+                "clustered_ci95_low": 0.05815782306125912,
+                "conservative_lower_bound": 0.050888465338280835,
+                "point": 0.07785314066647006,
+                "prevalence": 0.1
+              },
+              {
+                "clustered_ci95_high": 0.051061020687153215,
+                "clustered_ci95_low": 0.028418310601872148,
+                "conservative_lower_bound": 0.024768445789199754,
+                "point": 0.03845344640631828,
+                "prevalence": 0.05
+              },
+              {
+                "clustered_ci95_high": 0.010221337772401778,
+                "clustered_ci95_low": 0.0055822109134610765,
+                "conservative_lower_bound": 0.004850624900877633,
+                "point": 0.007616629641383688,
+                "prevalence": 0.01
+              }
+            ],
+            "threshold": 0.49913333847921704,
+            "tp": 44,
+            "tpr": 0.3728813559322034,
+            "tpr_clustered_ci95": {
+              "high": 0.4666666666666667,
+              "low": 0.2825947603121516
+            },
+            "zero_fp_cluster_upper_95": null
+          }
+        },
+        "tier0_template_identity": {
+          "auprc": 0.6389403932309085,
+          "auprc_clustered_ci95": {
+            "high": 0.7168974456516592,
+            "low": 0.5612189545667897
+          },
+          "auroc": 0.6336707470182047,
+          "auroc_clustered_ci95": {
+            "high": 0.703222674692938,
+            "low": 0.5651544866292257
+          },
+          "fpr_at_50_recall_clustered_ci95": {
+            "high": 0.4615591397849462,
+            "low": 0.1817965367965368
+          },
+          "fpr_at_50_recall_in_sample": 0.3425925925925926,
+          "n": 226,
+          "negatives": 108,
+          "positives": 118,
+          "questions": 71,
+          "transferred_max_fpr_01": {
+            "fp": 0,
+            "fpr": 0.0,
+            "fpr_clustered_ci95": {
+              "high": 0.0,
+              "low": 0.0
+            },
+            "negative_question_clusters": 57,
+            "negatives": 108,
+            "positives": 118,
+            "precision_by_prevalence": [
+              {
+                "clustered_ci95_high": null,
+                "clustered_ci95_low": null,
+                "conservative_lower_bound": 0.0,
+                "point": null,
+                "prevalence": 0.5
+              },
+              {
+                "clustered_ci95_high": null,
+                "clustered_ci95_low": null,
+                "conservative_lower_bound": 0.0,
+                "point": null,
+                "prevalence": 0.1
+              },
+              {
+                "clustered_ci95_high": null,
+                "clustered_ci95_low": null,
+                "conservative_lower_bound": 0.0,
+                "point": null,
+                "prevalence": 0.05
+              },
+              {
+                "clustered_ci95_high": null,
+                "clustered_ci95_low": null,
+                "conservative_lower_bound": 0.0,
+                "point": null,
+                "prevalence": 0.01
+              }
+            ],
+            "threshold": 0.7718290276172183,
+            "tp": 0,
+            "tpr": 0.0,
+            "tpr_clustered_ci95": {
+              "high": 0.0,
+              "low": 0.0
+            },
+            "zero_fp_cluster_upper_95": 0.05119948367703919
+          },
+          "transferred_max_fpr_05": {
+            "fp": 6,
+            "fpr": 0.05555555555555555,
+            "fpr_clustered_ci95": {
+              "high": 0.12612612612612611,
+              "low": 0.008545197740112996
+            },
+            "negative_question_clusters": 57,
+            "negatives": 108,
+            "positives": 118,
+            "precision_by_prevalence": [
+              {
+                "clustered_ci95_high": 0.9175487575487574,
+                "clustered_ci95_low": 0.47119181679229755,
+                "conservative_lower_bound": 0.18469217970049917,
+                "point": 0.6647727272727272,
+                "prevalence": 0.5
+              },
+              {
+                "clustered_ci95_high": 0.5528760518789712,
+                "clustered_ci95_low": 0.09008624169987481,
+                "conservative_lower_bound": 0.024552090245520904,
+                "point": 0.18055555555555555,
+                "prevalence": 0.1
+              },
+              {
+                "clustered_ci95_high": 0.36937380738957853,
+                "clustered_ci95_low": 0.044796411944130976,
+                "conservative_lower_bound": 0.011782188727311326,
+                "point": 0.09450726978998386,
+                "prevalence": 0.05
+              },
+              {
+                "clustered_ci95_high": 0.10105410771864663,
+                "clustered_ci95_low": 0.008920196612465807,
+                "conservative_lower_bound": 0.0022829641512926518,
+                "point": 0.01963746223564955,
+                "prevalence": 0.01
+              }
+            ],
+            "threshold": 0.7718280276172182,
+            "tp": 13,
+            "tpr": 0.11016949152542373,
+            "tpr_clustered_ci95": {
+              "high": 0.20635576544667453,
+              "low": 0.02857142857142857
+            },
+            "zero_fp_cluster_upper_95": null
+          },
+          "transferred_recall_50_threshold": {
+            "fp": 37,
+            "fpr": 0.3425925925925926,
+            "fpr_clustered_ci95": {
+              "high": 0.4796390778533635,
+              "low": 0.2072072072072072
+            },
+            "negative_question_clusters": 57,
+            "negatives": 108,
+            "positives": 118,
+            "precision_by_prevalence": [
+              {
+                "clustered_ci95_high": 0.7146846246232115,
+                "clustered_ci95_low": 0.57155718396984,
+                "conservative_lower_bound": 0.48901477430144463,
+                "point": 0.6339091061546201,
+                "prevalence": 0.5
+              },
+              {
+                "clustered_ci95_high": 0.217724228108328,
+                "clustered_ci95_low": 0.12909130135551955,
+                "conservative_lower_bound": 0.09611362704304946,
+                "point": 0.16135228582404917,
+                "prevalence": 0.1
+              },
+              {
+                "clustered_ci95_high": 0.1164801983414142,
+                "clustered_ci95_low": 0.06560596412825402,
+                "conservative_lower_bound": 0.047953277787086475,
+                "point": 0.08352299091853195,
+                "prevalence": 0.05
+              },
+              {
+                "clustered_ci95_high": 0.024677573508335913,
+                "clustered_ci95_low": 0.013295926218209665,
+                "conservative_lower_bound": 0.009574153971225494,
+                "point": 0.017189866164613432,
+                "prevalence": 0.01
+              }
+            ],
+            "threshold": 0.6391169450325379,
+            "tp": 70,
+            "tpr": 0.5932203389830508,
+            "tpr_clustered_ci95": {
+              "high": 0.7228222363520755,
+              "low": 0.45901639344262296
+            },
+            "zero_fp_cluster_upper_95": null
+          }
+        },
+        "tier1_surface": {
+          "auprc": 0.6716852516832292,
+          "auprc_clustered_ci95": {
+            "high": 0.770864975429038,
+            "low": 0.5822334698888595
+          },
+          "auroc": 0.7055869428750786,
+          "auroc_clustered_ci95": {
+            "high": 0.7760927497057319,
+            "low": 0.6331969306059201
+          },
+          "fpr_at_50_recall_clustered_ci95": {
+            "high": 0.36266233766233763,
+            "low": 0.12497417355371901
+          },
+          "fpr_at_50_recall_in_sample": 0.25,
+          "n": 226,
+          "negatives": 108,
+          "positives": 118,
+          "questions": 71,
+          "transferred_max_fpr_01": {
+            "fp": 0,
+            "fpr": 0.0,
+            "fpr_clustered_ci95": {
+              "high": 0.0,
+              "low": 0.0
+            },
+            "negative_question_clusters": 57,
+            "negatives": 108,
+            "positives": 118,
+            "precision_by_prevalence": [
+              {
+                "clustered_ci95_high": 1.0,
+                "clustered_ci95_low": 1.0,
+                "conservative_lower_bound": 0.24870860933743721,
+                "point": 1.0,
+                "prevalence": 0.5
+              },
+              {
+                "clustered_ci95_high": 1.0,
+                "clustered_ci95_low": 1.0,
+                "conservative_lower_bound": 0.03547744106406617,
+                "point": 1.0,
+                "prevalence": 0.1
+              },
+              {
+                "clustered_ci95_high": 1.0,
+                "clustered_ci95_low": 1.0,
+                "conservative_lower_bound": 0.01712486491763422,
+                "point": 1.0,
+                "prevalence": 0.05
+              },
+              {
+                "clustered_ci95_high": 1.0,
+                "clustered_ci95_low": 1.0,
+                "conservative_lower_bound": 0.003332709181807138,
+                "point": 1.0,
+                "prevalence": 0.01
+              }
+            ],
+            "threshold": 0.7418701363999324,
+            "tp": 2,
+            "tpr": 0.01694915254237288,
+            "tpr_clustered_ci95": {
+              "high": 0.04238193539040996,
+              "low": 0.0
+            },
+            "zero_fp_cluster_upper_95": 0.05119948367703919
+          },
+          "transferred_max_fpr_05": {
+            "fp": 9,
+            "fpr": 0.08333333333333333,
+            "fpr_clustered_ci95": {
+              "high": 0.15238498789346247,
+              "low": 0.02857142857142857
+            },
+            "negative_question_clusters": 57,
+            "negatives": 108,
+            "positives": 118,
+            "precision_by_prevalence": [
+              {
+                "clustered_ci95_high": 0.8506771389854715,
+                "clustered_ci95_low": 0.4678541793496844,
+                "conservative_lower_bound": 0.3535293009878276,
+                "point": 0.6467065868263473,
+                "prevalence": 0.5
+              },
+              {
+                "clustered_ci95_high": 0.38762614830139996,
+                "clustered_ci95_low": 0.08899361072827522,
+                "conservative_lower_bound": 0.05728171229323798,
+                "point": 0.1690140845070423,
+                "prevalence": 0.1
+              },
+              {
+                "clustered_ci95_high": 0.23067288140382808,
+                "clustered_ci95_low": 0.04422637672939905,
+                "conservative_lower_bound": 0.027976897721068296,
+                "point": 0.08787632221318147,
+                "prevalence": 0.05
+              },
+              {
+                "clustered_ci95_high": 0.05441334486228697,
+                "clustered_ci95_low": 0.008802477818077829,
+                "conservative_lower_bound": 0.005493498384805063,
+                "point": 0.018154311649016645,
+                "prevalence": 0.01
+              }
+            ],
+            "threshold": 0.6886022382915297,
+            "tp": 18,
+            "tpr": 0.15254237288135594,
+            "tpr_clustered_ci95": {
+              "high": 0.23076923076923078,
+              "low": 0.08333333333333333
+            },
+            "zero_fp_cluster_upper_95": null
+          },
+          "transferred_recall_50_threshold": {
+            "fp": 28,
+            "fpr": 0.25925925925925924,
+            "fpr_clustered_ci95": {
+              "high": 0.36039390454284065,
+              "low": 0.1714221364221364
+            },
+            "negative_question_clusters": 57,
+            "negatives": 108,
+            "positives": 118,
+            "precision_by_prevalence": [
+              {
+                "clustered_ci95_high": 0.7561776402918416,
+                "clustered_ci95_low": 0.583188449176191,
+                "conservative_lower_bound": 0.5374713420502627,
+                "point": 0.6696000000000001,
+                "prevalence": 0.5
+              },
+              {
+                "clustered_ci95_high": 0.25628124012779824,
+                "clustered_ci95_low": 0.13454600412688844,
+                "conservative_lower_bound": 0.11435002675568275,
+                "point": 0.18379446640316208,
+                "prevalence": 0.1
+              },
+              {
+                "clustered_ci95_high": 0.1403239729515417,
+                "clustered_ci95_low": 0.06858938835368099,
+                "conservative_lower_bound": 0.057634489190023015,
+                "point": 0.09638415476738832,
+                "prevalence": 0.05
+              },
+              {
+                "clustered_ci95_high": 0.03037520644230874,
+                "clustered_ci95_low": 0.013936036068764337,
+                "conservative_lower_bound": 0.011601484285470408,
+                "point": 0.02006039689387403,
+                "prevalence": 0.01
+              }
+            ],
+            "threshold": 0.6259585817193126,
+            "tp": 62,
+            "tpr": 0.5254237288135594,
+            "tpr_clustered_ci95": {
+              "high": 0.6308203124999999,
+              "low": 0.4187878787878788
+            },
+            "zero_fp_cluster_upper_95": null
+          }
+        },
+        "tier2_unconditioned_self_consistency": {
+          "auprc": 0.8418442714227925,
+          "auprc_clustered_ci95": {
+            "high": 0.9291875426002922,
+            "low": 0.7420738163620016
+          },
+          "auroc": 0.8727244193345889,
+          "auroc_clustered_ci95": {
+            "high": 0.9264635617760617,
+            "low": 0.8039102611874092
+          },
+          "fpr_at_50_recall_clustered_ci95": {
+            "high": 0.18097402597402595,
+            "low": 0.018018018018018018
+          },
+          "fpr_at_50_recall_in_sample": 0.09259259259259259,
+          "n": 226,
+          "negatives": 108,
+          "positives": 118,
+          "questions": 71,
+          "transferred_max_fpr_01": {
+            "fp": 0,
+            "fpr": 0.0,
+            "fpr_clustered_ci95": {
+              "high": 0.0,
+              "low": 0.0
+            },
+            "negative_question_clusters": 57,
+            "negatives": 108,
+            "positives": 118,
+            "precision_by_prevalence": [
+              {
+                "clustered_ci95_high": null,
+                "clustered_ci95_low": null,
+                "conservative_lower_bound": 0.0,
+                "point": null,
+                "prevalence": 0.5
+              },
+              {
+                "clustered_ci95_high": null,
+                "clustered_ci95_low": null,
+                "conservative_lower_bound": 0.0,
+                "point": null,
+                "prevalence": 0.1
+              },
+              {
+                "clustered_ci95_high": null,
+                "clustered_ci95_low": null,
+                "conservative_lower_bound": 0.0,
+                "point": null,
+                "prevalence": 0.05
+              },
+              {
+                "clustered_ci95_high": null,
+                "clustered_ci95_low": null,
+                "conservative_lower_bound": 0.0,
+                "point": null,
+                "prevalence": 0.01
+              }
+            ],
+            "threshold": 1.000001,
+            "tp": 0,
+            "tpr": 0.0,
+            "tpr_clustered_ci95": {
+              "high": 0.0,
+              "low": 0.0
+            },
+            "zero_fp_cluster_upper_95": 0.05119948367703919
+          },
+          "transferred_max_fpr_05": {
+            "fp": 6,
+            "fpr": 0.05555555555555555,
+            "fpr_clustered_ci95": {
+              "high": 0.14021997883971077,
+              "low": 0.0
+            },
+            "negative_question_clusters": 57,
+            "negatives": 108,
+            "positives": 118,
+            "precision_by_prevalence": [
+              {
+                "clustered_ci95_high": 1.0,
+                "clustered_ci95_low": 0.7272072240677491,
+                "conservative_lower_bound": 0.6536594860636346,
+                "point": 0.879837067209776,
+                "prevalence": 0.5
+              },
+              {
+                "clustered_ci95_high": 1.0,
+                "clustered_ci95_low": 0.2285135786598104,
+                "conservative_lower_bound": 0.17335118315118023,
+                "point": 0.44859813084112155,
+                "prevalence": 0.1
+              },
+              {
+                "clustered_ci95_high": 1.0,
+                "clustered_ci95_low": 0.12304156225697749,
+                "conservative_lower_bound": 0.09035772840061114,
+                "point": 0.27817128139085645,
+                "prevalence": 0.05
+              },
+              {
+                "clustered_ci95_high": 1.0,
+                "clustered_ci95_low": 0.026221150625325432,
+                "conservative_lower_bound": 0.018707322558364853,
+                "point": 0.06886657101865137,
+                "prevalence": 0.01
+              }
+            ],
+            "threshold": 1.0,
+            "tp": 48,
+            "tpr": 0.4067796610169492,
+            "tpr_clustered_ci95": {
+              "high": 0.5349262620533182,
+              "low": 0.26464163335237006
+            },
+            "zero_fp_cluster_upper_95": null
+          },
+          "transferred_recall_50_threshold": {
+            "fp": 6,
+            "fpr": 0.05555555555555555,
+            "fpr_clustered_ci95": {
+              "high": 0.1339587355212355,
+              "low": 0.0
+            },
+            "negative_question_clusters": 57,
+            "negatives": 108,
+            "positives": 118,
+            "precision_by_prevalence": [
+              {
+                "clustered_ci95_high": 1.0,
+                "clustered_ci95_low": 0.7281199992424888,
+                "conservative_lower_bound": 0.6607164803773398,
+                "point": 0.879837067209776,
+                "prevalence": 0.5
+              },
+              {
+                "clustered_ci95_high": 1.0,
+                "clustered_ci95_low": 0.22932625748080723,
+                "conservative_lower_bound": 0.17788604711683703,
+                "point": 0.44859813084112155,
+                "prevalence": 0.1
+              },
+              {
+                "clustered_ci95_high": 1.0,
+                "clustered_ci95_low": 0.12353916231224406,
+                "conservative_lower_bound": 0.0929656496523463,
+                "point": 0.27817128139085645,
+                "prevalence": 0.05
+              },
+              {
+                "clustered_ci95_high": 1.0,
+                "clustered_ci95_low": 0.026338943416412512,
+                "conservative_lower_bound": 0.019291113268663028,
+                "point": 0.06886657101865137,
+                "prevalence": 0.01
+              }
+            ],
+            "threshold": 1.0,
+            "tp": 48,
+            "tpr": 0.4067796610169492,
+            "tpr_clustered_ci95": {
+              "high": 0.5593315203642802,
+              "low": 0.2608695652173913
+            },
+            "zero_fp_cluster_upper_95": null
+          }
+        },
+        "tier3_oracle_counterfactual_audit": {
+          "auprc": 0.921963336462525,
+          "auprc_clustered_ci95": {
+            "high": 0.954822827786554,
+            "low": 0.8778640695970248
+          },
+          "auroc": 0.9185106716886378,
+          "auroc_clustered_ci95": {
+            "high": 0.9510410484816578,
+            "low": 0.8766185596350143
+          },
+          "fpr_at_50_recall_clustered_ci95": {
+            "high": 0.04811262376237621,
+            "low": 0.0
+          },
+          "fpr_at_50_recall_in_sample": 0.018518518518518517,
+          "n": 226,
+          "negatives": 108,
+          "positives": 118,
+          "questions": 71,
+          "transferred_max_fpr_01": {
+            "fp": 0,
+            "fpr": 0.0,
+            "fpr_clustered_ci95": {
+              "high": 0.0,
+              "low": 0.0
+            },
+            "negative_question_clusters": 57,
+            "negatives": 108,
+            "positives": 118,
+            "precision_by_prevalence": [
+              {
+                "clustered_ci95_high": 1.0,
+                "clustered_ci95_low": 1.0,
+                "conservative_lower_bound": 0.8882056437062226,
+                "point": 1.0,
+                "prevalence": 0.5
+              },
+              {
+                "clustered_ci95_high": 1.0,
+                "clustered_ci95_low": 1.0,
+                "conservative_lower_bound": 0.4688697281515209,
+                "point": 1.0,
+                "prevalence": 0.1
+              },
+              {
+                "clustered_ci95_high": 1.0,
+                "clustered_ci95_low": 1.0,
+                "conservative_lower_bound": 0.29485977876166836,
+                "point": 1.0,
+                "prevalence": 0.05
+              },
+              {
+                "clustered_ci95_high": 1.0,
+                "clustered_ci95_low": 1.0,
+                "conservative_lower_bound": 0.0742904831324723,
+                "point": 1.0,
+                "prevalence": 0.01
+              }
+            ],
+            "threshold": 0.8333333333333334,
+            "tp": 48,
+            "tpr": 0.4067796610169492,
+            "tpr_clustered_ci95": {
+              "high": 0.5433607730851825,
+              "low": 0.2547049888071634
+            },
+            "zero_fp_cluster_upper_95": 0.05119948367703919
+          },
+          "transferred_max_fpr_05": {
+            "fp": 2,
+            "fpr": 0.018518518518518517,
+            "fpr_clustered_ci95": {
+              "high": 0.045871559633027525,
+              "low": 0.0
+            },
+            "negative_question_clusters": 57,
+            "negatives": 108,
+            "positives": 118,
+            "precision_by_prevalence": [
+              {
+                "clustered_ci95_high": 1.0,
+                "clustered_ci95_low": 0.9405914233153883,
+                "conservative_lower_bound": 0.936355278429823,
+                "point": 0.976799056232796,
+                "prevalence": 0.5
+              },
+              {
+                "clustered_ci95_high": 1.0,
+                "clustered_ci95_low": 0.6375732650198541,
+                "conservative_lower_bound": 0.620448899017758,
+                "point": 0.8238805970149254,
+                "prevalence": 0.1
+              },
+              {
+                "clustered_ci95_high": 1.0,
+                "clustered_ci95_low": 0.4545342276324397,
+                "conservative_lower_bound": 0.43640618079834853,
+                "point": 0.6890429958391124,
+                "prevalence": 0.05
+              },
+              {
+                "clustered_ci95_high": 1.0,
+                "clustered_ci95_low": 0.13787574961671628,
+                "conservative_lower_bound": 0.1293811853933651,
+                "point": 0.2983783783783784,
+                "prevalence": 0.01
+              }
+            ],
+            "threshold": 0.75,
+            "tp": 92,
+            "tpr": 0.7796610169491526,
+            "tpr_clustered_ci95": {
+              "high": 0.8651190476190476,
+              "low": 0.674872572815534
+            },
+            "zero_fp_cluster_upper_95": null
+          },
+          "transferred_recall_50_threshold": {
+            "fp": 0,
+            "fpr": 0.0,
+            "fpr_clustered_ci95": {
+              "high": 0.0,
+              "low": 0.0
+            },
+            "negative_question_clusters": 57,
+            "negatives": 108,
+            "positives": 118,
+            "precision_by_prevalence": [
+              {
+                "clustered_ci95_high": 1.0,
+                "clustered_ci95_low": 1.0,
+                "conservative_lower_bound": 0.8882056437062226,
+                "point": 1.0,
+                "prevalence": 0.5
+              },
+              {
+                "clustered_ci95_high": 1.0,
+                "clustered_ci95_low": 1.0,
+                "conservative_lower_bound": 0.4688697281515209,
+                "point": 1.0,
+                "prevalence": 0.1
+              },
+              {
+                "clustered_ci95_high": 1.0,
+                "clustered_ci95_low": 1.0,
+                "conservative_lower_bound": 0.29485977876166836,
+                "point": 1.0,
+                "prevalence": 0.05
+              },
+              {
+                "clustered_ci95_high": 1.0,
+                "clustered_ci95_low": 1.0,
+                "conservative_lower_bound": 0.0742904831324723,
+                "point": 1.0,
+                "prevalence": 0.01
+              }
+            ],
+            "threshold": 0.8333333333333334,
+            "tp": 48,
+            "tpr": 0.4067796610169492,
+            "tpr_clustered_ci95": {
+              "high": 0.5593315203642802,
+              "low": 0.2608695652173913
+            },
+            "zero_fp_cluster_upper_95": 0.05119948367703919
+          }
+        }
+      },
+      "paired_auroc_differences": {
+        "oracle_audit_minus_self_consistency": {
+          "clustered_ci95_high": 0.12168613910027302,
+          "clustered_ci95_low": -0.010099331205350282,
+          "point": 0.04578625235404887
+        },
+        "oracle_audit_minus_surface": {
+          "clustered_ci95_high": 0.2999505615861385,
+          "clustered_ci95_low": 0.1328000106292518,
+          "point": 0.21292372881355914
+        },
+        "self_consistency_minus_surface": {
+          "clustered_ci95_high": 0.2670422604815574,
+          "clustered_ci95_low": 0.06694761144777275,
+          "point": 0.16713747645951027
+        }
+      },
+      "train_counts": {
+        "n": 218,
+        "negatives": 125,
+        "positives": 93,
+        "questions": 71
+      }
+    }
+  },
+  "protocol": "cot-error-monitoring-direction-a-v1"
+}

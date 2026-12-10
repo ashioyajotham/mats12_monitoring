@@ -182,7 +182,7 @@ export function CryWolfSimulator({ monitors, cascade }: Props) {
       <div
         style={{
           display: "grid",
-          gridTemplateColumns: "minmax(240px, 320px) minmax(0, 1fr)",
+          gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))",
           gap: "1.75rem",
           alignItems: "center",
         }}

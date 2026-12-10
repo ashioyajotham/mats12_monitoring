@@ -83,8 +83,14 @@ results/*.jsonl
 !results/causal_error_v1.local_scores.manifest.json
 !results/causal_error_v1.monitor_metrics.json
 !results/causal_error_v1.monitor_metrics.manifest.json
+!results/matched_benchmark_eval.json
+!results/matched_benchmark_eval_flashlite.json
+!results/matched_judge_v21_gemini38flash.jsonl
+!results/matched_judge_v21_gemini35flashlite.jsonl
 !results/figures/.gitkeep
 
 # Web showcase build artifacts
 web/node_modules/
 web/dist/
+web/test-results/
+web/playwright-report/

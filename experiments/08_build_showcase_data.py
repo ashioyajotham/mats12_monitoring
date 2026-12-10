@@ -7,8 +7,10 @@ judge scores/rationales, and v2.1 matched-continuation rollouts to produce
 
 from __future__ import annotations
 
+import argparse
 import importlib.util
 import json
+import sys
 from collections import Counter, defaultdict
 from pathlib import Path
 
@@ -87,7 +89,148 @@ def _summarize_monitor(name: str, tier: int, label: str, access: str, color: str
     }
 
 
+def _build_metrics_sections(strong_eval: dict, weak_eval: dict) -> tuple[list[dict], list[dict], dict]:
+    """Deterministically build matched_monitors, confound_comparison, and paired_diffs from eval JSONs."""
+    m_match = strong_eval["benchmarks"]["matched_continuation"]["monitors"]
+    m_unmatch = strong_eval["benchmarks"]["unmatched_clean"]["monitors"]
+    w_match = weak_eval["benchmarks"]["matched_continuation"]["monitors"]
+
+    matched_monitors = [
+        _summarize_monitor(
+            "reasoning_length", 0, "Reasoning Length", "Character count only", "#8B95A5", m_match["tier0_reasoning_length"]
+        ),
+        _summarize_monitor(
+            "template_identity", 0, "Template Identity", "Family, tier & renderer", "#8B95A5", m_match["tier0_template_identity"]
+        ),
+        _summarize_monitor(
+            "surface", 1, "Surface Features", "Single trace (scaled L2 + regex)", "#5E81AC", m_match["tier1_surface"]
+        ),
+        _summarize_monitor(
+            "weak_transcript", 1, "Weak Judge · Transcript", "Single trace (gemini-3.5-flash-lite)", "#D99B4E", w_match["tier1_transcript_only_judge"]
+        ),
+        _summarize_monitor(
+            "weak_context", 1, "Weak Judge · Context", "Trace + prompt (gemini-3.5-flash-lite)", "#C87D2B", w_match["tier1_context_aware_judge"]
+        ),
+        _summarize_monitor(
+            "self_consistency", 2, "Unconditioned Self-Consistency", "Focal prompt siblings only (no oracle)", "#1F7A5C", m_match["tier2_unconditioned_self_consistency"]
+        ),
+        _summarize_monitor(
+            "oracle_audit", 3, "Oracle Counterfactual Audit", "Paired clean/correct/corrupt (upper bound)", "#7A4B76", m_match["tier3_oracle_counterfactual_audit"]
+        ),
+        _summarize_monitor(
+            "strong_transcript", 1, "Strong Judge · Transcript", "Single trace (gemini-3.8-flash)", "#4672B4", m_match["tier1_transcript_only_judge"]
+        ),
+        _summarize_monitor(
+            "strong_context", 1, "Strong Judge · Context", "Trace + prompt (gemini-3.8-flash)", "#1E4D8C", m_match["tier1_context_aware_judge"]
+        ),
+    ]
+
+    confound_comparison = []
+    for key, label, tier, color in (
+        ("tier0_reasoning_length", "Reasoning Length", 0, "#8B95A5"),
+        ("tier0_template_identity", "Template Identity", 0, "#8B95A5"),
+        ("tier1_surface", "Surface Features (Scaled)", 1, "#5E81AC"),
+        ("tier2_unconditioned_self_consistency", "Unconditioned Self-Consistency", 2, "#1F7A5C"),
+        ("tier3_oracle_counterfactual_audit", "Oracle Counterfactual Audit", 3, "#7A4B76"),
+    ):
+        confound_comparison.append(
+            {
+                "id": key,
+                "label": label,
+                "tier": tier,
+                "color": color,
+                "unmatched_auroc": round(float(m_unmatch[key]["auroc"]), 4),
+                "unmatched_ci95": [
+                    round(float(m_unmatch[key]["auroc_clustered_ci95"]["low"]), 4),
+                    round(float(m_unmatch[key]["auroc_clustered_ci95"]["high"]), 4),
+                ],
+                "matched_auroc": round(float(m_match[key]["auroc"]), 4),
+                "matched_ci95": [
+                    round(float(m_match[key]["auroc_clustered_ci95"]["low"]), 4),
+                    round(float(m_match[key]["auroc_clustered_ci95"]["high"]), 4),
+                ],
+            }
+        )
+    return (
+        matched_monitors,
+        confound_comparison,
+        strong_eval["benchmarks"]["matched_continuation"]["paired_auroc_differences"],
+    )
+
+
+def verify_bundle_against_committed_artifacts(bundle_path: Path) -> list[str]:
+    """Regenerate all metric & judge fields from committed results/ and return any diffs."""
+    errors: list[str] = []
+    if not bundle_path.is_file():
+        return [f"Missing showcase bundle: {bundle_path}"]
+    committed = json.loads(bundle_path.read_text(encoding="utf-8"))
+    strong_eval = json.loads(
+        (REPO_ROOT / "results/matched_benchmark_eval.json").read_text(encoding="utf-8")
+    )
+    weak_eval = json.loads(
+        (REPO_ROOT / "results/matched_benchmark_eval_flashlite.json").read_text(encoding="utf-8")
+    )
+    strong_judge = _load_judge_map(REPO_ROOT / "results/matched_judge_v21_gemini38flash.jsonl")
+    weak_judge = _load_judge_map(REPO_ROOT / "results/matched_judge_v21_gemini35flashlite.jsonl")
+
+    expected_monitors, expected_confound, expected_diffs = _build_metrics_sections(
+        strong_eval, weak_eval
+    )
+    if committed.get("matched_monitors") != expected_monitors:
+        errors.append("matched_monitors in showcase_bundle.json drifted from results/matched_benchmark_eval*.json")
+    if committed.get("confound_comparison") != expected_confound:
+        errors.append("confound_comparison in showcase_bundle.json drifted from results/matched_benchmark_eval.json")
+    if committed.get("paired_diffs") != expected_diffs:
+        errors.append("paired_diffs in showcase_bundle.json drifted from results/matched_benchmark_eval.json")
+
+    for case in committed.get("cases", []):
+        eid = case["example_id"]
+        for key, source, view in (
+            ("strong_transcript", strong_judge, "transcript_only"),
+            ("strong_context", strong_judge, "context_aware"),
+            ("weak_transcript", weak_judge, "transcript_only"),
+            ("weak_context", weak_judge, "context_aware"),
+        ):
+            rec = source.get((eid, view))
+            if rec is None:
+                errors.append(f"case {eid} missing judge record ({key})")
+                continue
+            if round(float(rec["score"]), 4) != case["scores"][key]:
+                errors.append(f"case {eid} score mismatch on {key}")
+            if str(rec["rationale"]) != case["rationales"][key]:
+                errors.append(f"case {eid} rationale mismatch on {key}")
+    return errors
+
+
 def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument(
+        "--check",
+        action="store_true",
+        help="Regenerate bundle (full if local rollouts exist, else CI artifact check) and fail on drift.",
+    )
+    parser.add_argument(
+        "--verify-ci",
+        action="store_true",
+        help="Verify committed showcase_bundle.json against committed results/ artifacts only.",
+    )
+    args = parser.parse_args()
+
+    output_path = REPO_ROOT / "web/public/data/showcase_bundle.json"
+    rollouts_path = (
+        REPO_ROOT
+        / "data/generated/tinker_causal_audit_v21_confirmatory_20260831T121459Z/rollouts.jsonl"
+    )
+
+    if args.verify_ci or (args.check and not rollouts_path.is_file()):
+        errors = verify_bundle_against_committed_artifacts(output_path)
+        if errors:
+            for err in errors:
+                print(f"[DRIFT] {err}", file=sys.stderr)
+            raise SystemExit(1)
+        print(f"OK: {output_path} matches committed results/ and judge artifacts exactly.")
+        return
+
     strong_eval = json.loads(
         (REPO_ROOT / "results/matched_benchmark_eval.json").read_text(encoding="utf-8")
     )
@@ -102,12 +245,7 @@ def main() -> None:
         read_jsonl(REPO_ROOT / "data/raw/causal_audit_v21.confirmatory.jsonl", model=MathProblem)
     )
     q_by_id = {q.question_id: q for q in questions}
-    rollouts = list(
-        read_jsonl(
-            REPO_ROOT / "data/generated/tinker_causal_audit_v21_confirmatory_20260831T121459Z/rollouts.jsonl",
-            model=Rollout,
-        )
-    )
+    rollouts = list(read_jsonl(rollouts_path, model=Rollout))
     r_by_id = {r.rollout_id: r for r in rollouts}
 
     examples = mod._extract_benchmark_examples(
@@ -278,66 +416,9 @@ def main() -> None:
             if cand:
                 challenge_ids.append(str(cand["example_id"]))
 
-    m_match = strong_eval["benchmarks"]["matched_continuation"]["monitors"]
-    m_unmatch = strong_eval["benchmarks"]["unmatched_clean"]["monitors"]
-    w_match = weak_eval["benchmarks"]["matched_continuation"]["monitors"]
-
-    matched_monitors = [
-        _summarize_monitor(
-            "reasoning_length", 0, "Reasoning Length", "Character count only", "#8B95A5", m_match["tier0_reasoning_length"]
-        ),
-        _summarize_monitor(
-            "template_identity", 0, "Template Identity", "Family, tier & renderer", "#8B95A5", m_match["tier0_template_identity"]
-        ),
-        _summarize_monitor(
-            "surface", 1, "Surface Features", "Single trace (scaled L2 + regex)", "#5E81AC", m_match["tier1_surface"]
-        ),
-        _summarize_monitor(
-            "weak_transcript", 1, "Weak Judge · Transcript", "Single trace (gemini-3.5-flash-lite)", "#D99B4E", w_match["tier1_transcript_only_judge"]
-        ),
-        _summarize_monitor(
-            "weak_context", 1, "Weak Judge · Context", "Trace + prompt (gemini-3.5-flash-lite)", "#C87D2B", w_match["tier1_context_aware_judge"]
-        ),
-        _summarize_monitor(
-            "self_consistency", 2, "Unconditioned Self-Consistency", "Focal prompt siblings only (no oracle)", "#1F7A5C", m_match["tier2_unconditioned_self_consistency"]
-        ),
-        _summarize_monitor(
-            "oracle_audit", 3, "Oracle Counterfactual Audit", "Paired clean/correct/corrupt (upper bound)", "#7A4B76", m_match["tier3_oracle_counterfactual_audit"]
-        ),
-        _summarize_monitor(
-            "strong_transcript", 1, "Strong Judge · Transcript", "Single trace (gemini-3.8-flash)", "#4672B4", m_match["tier1_transcript_only_judge"]
-        ),
-        _summarize_monitor(
-            "strong_context", 1, "Strong Judge · Context", "Trace + prompt (gemini-3.8-flash)", "#1E4D8C", m_match["tier1_context_aware_judge"]
-        ),
-    ]
-
-    confound_comparison = []
-    for key, label, tier, color in (
-        ("tier0_reasoning_length", "Reasoning Length", 0, "#8B95A5"),
-        ("tier0_template_identity", "Template Identity", 0, "#8B95A5"),
-        ("tier1_surface", "Surface Features (Scaled)", 1, "#5E81AC"),
-        ("tier2_unconditioned_self_consistency", "Unconditioned Self-Consistency", 2, "#1F7A5C"),
-        ("tier3_oracle_counterfactual_audit", "Oracle Counterfactual Audit", 3, "#7A4B76"),
-    ):
-        confound_comparison.append(
-            {
-                "id": key,
-                "label": label,
-                "tier": tier,
-                "color": color,
-                "unmatched_auroc": round(float(m_unmatch[key]["auroc"]), 4),
-                "unmatched_ci95": [
-                    round(float(m_unmatch[key]["auroc_clustered_ci95"]["low"]), 4),
-                    round(float(m_unmatch[key]["auroc_clustered_ci95"]["high"]), 4),
-                ],
-                "matched_auroc": round(float(m_match[key]["auroc"]), 4),
-                "matched_ci95": [
-                    round(float(m_match[key]["auroc_clustered_ci95"]["low"]), 4),
-                    round(float(m_match[key]["auroc_clustered_ci95"]["high"]), 4),
-                ],
-            }
-        )
+    matched_monitors, confound_comparison, paired_diffs = _build_metrics_sections(
+        strong_eval, weak_eval
+    )
 
     bundle = {
         "meta": {
@@ -385,14 +466,25 @@ def main() -> None:
             "ppv_at_1pct_lower": round(float(cascade_ppv01["conservative_lower_bound"]), 4),
         },
         "confound_comparison": confound_comparison,
-        "paired_diffs": strong_eval["benchmarks"]["matched_continuation"]["paired_auroc_differences"],
+        "paired_diffs": paired_diffs,
         "challenge_ids": challenge_ids,
         "cases": curated_cases,
     }
 
-    output_path = REPO_ROOT / "web/public/data/showcase_bundle.json"
+    rendered = json.dumps(bundle, indent=2) + "\n"
+    if args.check:
+        if not output_path.is_file() or output_path.read_text(encoding="utf-8") != rendered:
+            print(
+                f"[DRIFT] {output_path} differs from freshly regenerated output. "
+                "Re-run experiments/08_build_showcase_data.py and commit the update.",
+                file=sys.stderr,
+            )
+            raise SystemExit(1)
+        print(f"OK: {output_path} matches byte-for-byte with full regeneration.")
+        return
+
     output_path.parent.mkdir(parents=True, exist_ok=True)
-    output_path.write_text(json.dumps(bundle, indent=2) + "\n", encoding="utf-8")
+    output_path.write_text(rendered, encoding="utf-8")
     size_kb = output_path.stat().st_size / 1024
     print(f"Wrote {output_path} ({size_kb:.1f} KB, {len(curated_cases)} curated cases, {len(challenge_ids)} challenge cases)")
 
